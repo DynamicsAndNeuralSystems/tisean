@@ -94,6 +94,9 @@ CASES = {
     # fsle and lyap_k -M1: read past the end of the data (seen with AddressSanitizer)
     "fsle_henon": (["fsle -d1 -m2 -t0 -V0 -o henon.fsle henon.dat"], 0, 60, RTOL),
     "lyap_k_m1": (["lyap_k -M1 -m1 -d1 -s20 -V0 -o henon.lyk henon.dat"], 0, 60, RTOL),
+    # every C program: a last line without a newline made the input routine loop
+    # until it ran out of memory
+    "no_final_newline": (["delay -M1 -m2 -V0 no_newline.dat"], 0, 60, RTOL),
     # upo: the fixed point and the period-2 orbit of the Henon map (a = 1.4, b = 0.3),
     # which are 0.6314 and (0.9758, -0.4758).  The kernel fit puts them at 0.6338
     # and (0.9819, -0.4915) at these bandwidths.
