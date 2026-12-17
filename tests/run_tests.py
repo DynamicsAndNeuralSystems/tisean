@@ -32,6 +32,9 @@ RTOL = 1e-6
 ATOL = 1e-12
 # c1 works in single precision, so its results differ more between platforms
 RTOL_SINGLE = 1e-5
+# upo works in single precision and prints the residual its minimiser leaves
+# (about 1e-7), which is rounding error: compare it, in effect, with zero
+ATOL_CASE = {"upo_henon": 1e-5}
 
 # name: (list of command lines, expected exit status of the last command,
 #        timeout in seconds, relative tolerance)
@@ -94,6 +97,11 @@ CASES = {
     # every C program: a last line without a newline made the input routine loop
     # until it ran out of memory
     "no_final_newline": (["delay -M1 -m2 -V0 no_newline.dat"], 0, 60, RTOL),
+    # upo: the fixed point and the period-2 orbit of the Henon map (a = 1.4, b = 0.3),
+    # which are 0.6314 and (0.9758, -0.4758).  The kernel fit puts them at 0.6338
+    # and (0.9819, -0.4915) at these bandwidths.
+    "upo_henon": (["upo -m2 -v0.05 -p1 -n300 -V0 henon.dat",
+                   "upo -m2 -v0.1 -p2 -n300 -V0 henon.dat"], 0, 60, 1e-4),
 }
 
 
@@ -145,7 +153,7 @@ def as_number(tok):
         return None
 
 
-def compare(got, want, rtol):
+def compare(got, want, rtol, atol=ATOL):
     """Return a description of the first difference, or None."""
     gl, wl = got.splitlines(), want.splitlines()
     if len(gl) != len(wl):
@@ -160,7 +168,7 @@ def compare(got, want, rtol):
                 if a != b:
                     return f"line {n}: {g!r}, expected {w!r}"
             elif not (x == y or (math.isnan(x) and math.isnan(y))
-                      or abs(x - y) <= ATOL + rtol * max(abs(x), abs(y))):
+                      or abs(x - y) <= atol + rtol * max(abs(x), abs(y))):
                 return f"line {n}: {a}, expected {b}"
     return None
 
@@ -192,7 +200,7 @@ def main():
             if set(outputs) != set(want):
                 problems.append(f"wrote {sorted(outputs)}, expected {sorted(want)}")
             for out in sorted(set(outputs) & set(want)):
-                diff = compare(outputs[out], want[out], rtol)
+                diff = compare(outputs[out], want[out], rtol, ATOL_CASE.get(name, ATOL))
                 if diff:
                     problems.append(f"{out}: {diff}")
         print(f"{'FAIL' if problems else 'ok  '} {name}")

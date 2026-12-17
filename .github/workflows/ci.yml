@@ -29,12 +29,31 @@ jobs:
             cc: cc
             fc: gfortran
             fflags: -O
+          # the original FORTRAN 77 route: f2c translates, fort77 drives it.
+          # Not every program is plain FORTRAN 77, so fewer than 80 build.
+          - name: Ubuntu, FORTRAN 77 (f2c and fort77)
+            os: ubuntu-24.04
+            cc: gcc
+            # fort77 by name: on GitHub's image the name f77 belongs to gfortran
+            fc: fort77
+            fflags: -O
+            ldflags: /usr/lib/x86_64-linux-gnu/libf2c.a
+            f77: true
+            programs: 70
     steps:
       - uses: actions/checkout@v4
 
       - name: Install compilers (Ubuntu)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && !matrix.f77
         run: sudo apt-get update && sudo apt-get install -y gcc-14 gfortran-14
+
+      - name: Install compilers (FORTRAN 77)
+        # the shared libf2c leaves an empty MAIN__ that wins at link time, so every
+        # program exits silently with status 0; link the static library instead
+        if: matrix.f77
+        run: |
+          sudo apt-get update && sudo apt-get install -y f2c fort77
+          f2c -v < /dev/null 2>&1 | head -1 || true
 
       - name: Find gfortran (macOS)
         if: runner.os == 'macOS'
@@ -46,7 +65,7 @@ jobs:
       - name: Configure
         run: |
           CC="${{ matrix.cc }}" FC="${FC_PATH:-${{ matrix.fc }}}" \
-            CFLAGS="${{ matrix.cflags }}" FFLAGS="${{ matrix.fflags }}" ./configure --prefix="$RUNNER_TEMP/tisean"
+            CFLAGS="${{ matrix.cflags }}" FFLAGS="${{ matrix.fflags }}" LDFLAGS="${{ matrix.ldflags }}" ./configure --prefix="$RUNNER_TEMP/tisean"
           grep -E '^(CC|FC) *=' Makefile
 
       - name: Build
@@ -56,10 +75,26 @@ jobs:
         run: |
           make install
           echo "Installed $(ls "$RUNNER_TEMP/tisean/bin" | wc -l) programs"
-          test "$(ls "$RUNNER_TEMP/tisean/bin" | wc -l)" -eq 80
+          test "$(ls "$RUNNER_TEMP/tisean/bin" | wc -l)" -eq ${{ matrix.programs || 80 }}
 
       - name: Test
         # the programs do not free their memory before exiting, so leaks are not errors
         env:
           ASAN_OPTIONS: detect_leaks=0
-        run: python3 tests/run_tests.py --bindir "$RUNNER_TEMP/tisean/bin"
+        run: |
+          if [ "${{ matrix.f77 }}" = true ]; then
+            # only the cases whose programs all build as FORTRAN 77
+            cases=$(python3 - <<'PY'
+          import os, re
+          src = open("tests/run_tests.py").read()
+          for name, cmds in re.findall(r'^    "(\w+)": \((\[.*?\])', src, re.M | re.S):
+              progs = [c.split()[0] for c in re.findall(r'"([^"]+)"', cmds)]
+              if all(os.path.exists(os.path.join(os.environ["RUNNER_TEMP"], "tisean/bin", p)) for p in progs):
+                  print(name)
+          PY
+            )
+            echo "Running: $cases"
+            python3 tests/run_tests.py --bindir "$RUNNER_TEMP/tisean/bin" $cases
+          else
+            python3 tests/run_tests.py --bindir "$RUNNER_TEMP/tisean/bin"
+          fi

@@ -192,3 +192,5 @@ The changes come from three sources, credited in each entry:
   *(authors)*
 - Regression tests (`tests/`) and continuous integration on Linux and macOS, including a build with AddressSanitizer and Fortran bounds checking.
   *(here)*
+- A continuous-integration job that builds the Fortran programs as FORTRAN 77, with `f2c` and `fort77` in place of gfortran (70 of the 80 programs build this way), and a regression test for `upo`.
+  *(here; added by Marty Kube)*
