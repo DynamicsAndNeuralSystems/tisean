@@ -19,7 +19,7 @@ The changes come from three sources, credited in each entry:
 - **Fixed running out of memory** on a data file whose last line has no newline: at the end of the file the input routine kept enlarging its buffer, waiting for a newline that never came, until the allocation failed ("Couldn't allocate enough memory", exit 12).
   The last line is now read like any other.
   Output: unchanged for files that end with a newline.
-  *(here)*
+  *(here; fixed by Marty Kube)*
 
 ### c1 (and its subroutine d1.f)
 
