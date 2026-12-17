@@ -39,7 +39,11 @@ char* myfgets(char *str,int *size,FILE *fin,unsigned int verbosity)
     *size += INPUT_SIZE;
     check_alloc(hstr=(char*)calloc((size_t)INPUT_SIZE,(size_t)1));
     check_alloc(str=realloc(str,(size_t)*size));
-    ret=fgets(hstr,INPUT_SIZE,fin);
+    if (fgets(hstr,INPUT_SIZE,fin) == NULL) {
+      /* end of file: the last line has no newline */
+      free(hstr);
+      break;
+    }
     strcat(str,hstr);
     if (verbosity&VER_INPUT)
       fprintf(stderr,"Line in file too long. Increasing input size\n");
@@ -47,8 +51,5 @@ char* myfgets(char *str,int *size,FILE *fin,unsigned int verbosity)
     free(hstr);
   }
 
-  if (ret == NULL)
-    return NULL;
-  else
-    return str;
+  return str;
 }

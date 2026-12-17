@@ -91,6 +91,9 @@ CASES = {
     # fsle and lyap_k -M1: read past the end of the data (seen with AddressSanitizer)
     "fsle_henon": (["fsle -d1 -m2 -t0 -V0 -o henon.fsle henon.dat"], 0, 60, RTOL),
     "lyap_k_m1": (["lyap_k -M1 -m1 -d1 -s20 -V0 -o henon.lyk henon.dat"], 0, 60, RTOL),
+    # every C program: a last line without a newline made the input routine loop
+    # until it ran out of memory
+    "no_final_newline": (["delay -M1 -m2 -V0 no_newline.dat"], 0, 60, RTOL),
 }
 
 
