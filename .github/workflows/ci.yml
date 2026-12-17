@@ -34,7 +34,8 @@ jobs:
           - name: Ubuntu, FORTRAN 77 (f2c and fort77)
             os: ubuntu-24.04
             cc: gcc
-            fc: f77
+            # fort77 by name: on GitHub's image the name f77 belongs to gfortran
+            fc: fort77
             fflags: -O
             ldflags: /usr/lib/x86_64-linux-gnu/libf2c.a
             f77: true
@@ -50,7 +51,9 @@ jobs:
         # the shared libf2c leaves an empty MAIN__ that wins at link time, so every
         # program exits silently with status 0; link the static library instead
         if: matrix.f77
-        run: sudo apt-get update && sudo apt-get install -y f2c fort77
+        run: |
+          sudo apt-get update && sudo apt-get install -y f2c fort77
+          f2c -v < /dev/null 2>&1 | head -1 || true
 
       - name: Find gfortran (macOS)
         if: runner.os == 'macOS'
