@@ -32,6 +32,13 @@ The changes come from three sources, credited in each entry:
   Output: unchanged.
   *(here; fixed by Marty Kube)*
 
+### All C programs (routines/search_datafile.c)
+
+- **Behavior change: a data file that cannot be opened is an error.**
+  The program prints the reason and exits with status 26 (new code `SEARCH_DATAFILE_CANNOT_OPEN`).
+  In 3.0.1 it printed "File ... not found!", went on to the other arguments, and if none could be opened read standard input, so a misspelled file name made an interactive run sit waiting for typed data, and a script read whatever was on its standard input.
+  Output: unchanged when every data file named can be opened. A command line with an extra argument that is not a file now fails instead of ignoring it.
+
 ### boxcount
 
 - **Fixed reading past the end of the data** on a series shorter than the largest embedding (e.g. a 3-point file, seen with AddressSanitizer).
