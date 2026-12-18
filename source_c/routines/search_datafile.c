@@ -73,6 +73,9 @@ char* search_datafile(int n,char **names,unsigned int *col,
   unsigned int hcol;
   FILE *test;
 
+  /* every program parses its options before looking for the data file */
+  check_unknown_options(n,names);
+
   for (i=n-1;i>0;i--) {
     if (names[i] != NULL) {
       valid=0;

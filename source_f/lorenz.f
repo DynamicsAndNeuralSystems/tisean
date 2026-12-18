@@ -43,6 +43,8 @@ c      ilyap=lopt('L',1)
 
       isout=igetout(fout,iverb)
 
+c reads no data file, so nthstring does not check for unknown options
+      call argcheck()
       if(isout.eq.1) fout="lorenz.dat"
       call outfile(fout,iunit,iverb)
 

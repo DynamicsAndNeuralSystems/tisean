@@ -250,3 +250,19 @@ char* check_option(char **in,int n,int which,int type)
   }
   return ret;
 }
+
+/* An argument left over after all check_option() calls that starts with a
+   minus is an option the program does not know. It used to be ignored, so
+   a mistyped option silently ran with the default. "-" alone is standard
+   input. */
+void check_unknown_options(int n,char **in)
+{
+  int i;
+
+  for (i=1;i<n;i++)
+    if ((in[i] != NULL) && (in[i][0] == '-') && (in[i][1] != '\0')) {
+      fprintf(stderr,"Unknown option %s (%s -h lists the options). "
+	      "Exiting\n",in[i],in[0]);
+      exit(CHECK_OPTION_UNKNOWN);
+    }
+}

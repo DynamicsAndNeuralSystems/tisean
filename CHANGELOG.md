@@ -30,6 +30,13 @@ The changes come from three sources, credited in each entry:
   `-P1,0,1` always worked. The fix is in the shared option parser, for any option taking three numbers; arima-model's `-P` is the only one.
   Output: unchanged.
 
+### All programs (routines/check_option.c, source_f/arguments.f)
+
+- **Behavior change: an option the program does not know is an error.**
+  The program names the option and exits with status 27 (new code `CHECK_OPTION_UNKNOWN`).
+  In 3.0.1 an unknown option was ignored, so a mistyped option, or one that belongs to another program, silently ran with the default.
+  Output: unchanged for every command line that only uses the program's own options. A data file whose name starts with a minus has to be given as `./-name`; `-` alone is still standard input.
+
 ### All C programs (routines/search_datafile.c)
 
 - **Behavior change: a data file that cannot be opened is an error.**
