@@ -94,7 +94,7 @@ docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0
 docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0.1-2007 d2 -d1 -M1,4 -t10 -V0 henon.dat
 ```
 
-**3. Built from source**, with gcc 4.1 and g77 3.4 on Debian 4.0 "etch", from the recipe in this repository (it downloads them):
+**3. Rebuilt from the original source**, with the compilers of 2007 (gcc 4.1 and g77 3.4). They only run on a system of their day, so the build runs inside a Docker container of Debian 4.0 "etch", from the recipe in this repository, which downloads all of it:
 
 ```sh
 git clone https://github.com/DynamicsAndNeuralSystems/tisean.git && cd tisean
