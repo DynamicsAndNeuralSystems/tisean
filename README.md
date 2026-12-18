@@ -69,6 +69,10 @@ Bug reports and fixes for any program are welcome.
 
 ## The original 3.0.1, and reproducing old results
 
+A published result is only as good as the ability to rerun it.
+Results from the 1990s are often hard to reproduce today, because the exact code, compilers and systems they were computed with are gone.
+The original 3.0.1 is kept runnable here, exactly as released, so that results computed with TISEAN don't share that fate; the jokes further down are about how long that can last, not about whether it matters.
+
 TISEAN 3.0.1 was released in March 2007. Some of the fixes here change results, so a published result computed with 3.0.1 may not be reproduced exactly by the current programs.
 [CHANGELOG.md](CHANGELOG.md) lists the changes by program and says for each whether it changes the output.
 For the exact 2007 results, the original 3.0.1 is kept here built with the compilers of 2007, as 80 statically linked programs that run on any x86-64 Linux with nothing installed:
@@ -113,6 +117,34 @@ The prediction, made with all the confidence of a doomsday prophet and checked b
 | Ubuntu 24.04 LTS, which builds the current version here | [May 2029; 2034 with Ubuntu Pro; 2039 with the Legacy add-on](https://ubuntu.com/about/release-cycle), for a fee |
 | x86-64 | no date announced; Intel [proposed dropping](https://www.tomshardware.com/news/intel-ponders-transition-to-64-bit-only-x86s-architecture) the old 16- and 32-bit modes in 2023, then [dropped the proposal](https://www.tomshardware.com/pc-components/cpus/intel-terminates-x86s-initiative-unilateral-quest-to-de-bloat-x86-instruction-set-comes-to-an-end) in December 2024 |
 | The vsyscall page they read the clock from | still emulated; the kernel's default went from full emulation to execute-only in 2019, which they don't mind |
+
+Plotted against the other predictions on file, for scale:
+
+```mermaid
+gantt
+  title What runs out first
+  dateFormat YYYY
+  axisFormat %Y
+  todayMarker off
+  section Support ends
+  g77 last release                  :done, 2004, 2006
+  Debian etch they were built on    :done, 2007, 2010
+  Ubuntu 24.04 standard support     :2024, 2029
+  Ubuntu Pro                        :2029, 2034
+  Ubuntu Legacy add-on for a fee    :2034, 2039
+  The 2007 binaries (wild guess)    :active, 2007, 2045
+  section Predicted collapse
+  Y2K (survived)                    :done, milestone, 2000, 0d
+  Mayan calendar ends (survived)    :done, milestone, 2012, 0d
+  Doomsday Clock 85 s to midnight   :crit, milestone, 2026, 0d
+  AI 2027 superintelligence         :crit, milestone, 2027, 0d
+  32-bit time runs out              :crit, milestone, 2038, 0d
+  Limits to Growth decline          :crit, milestone, 2040, 0d
+  Kurzweil singularity              :crit, milestone, 2045, 0d
+  Newton end of the world earliest  :crit, milestone, 2060, 0d
+```
+
+<sub>Sources, all real: the [Doomsday Clock](https://thebulletin.org/doomsday-clock/2026-statement/) (nuclear war, climate, AI and biology, set in January 2026); the [AI 2027](https://ai-2027.com/) scenario; a [2021 check of *The Limits to Growth*](https://doi.org/10.1111/jiec.13084) against the data, whose closest scenarios turn down around 2040; Ray Kurzweil's singularity in 2045 (*The Singularity Is Near*, 2005); and [Isaac Newton](https://en.wikipedia.org/wiki/Isaac_Newton%27s_occult_studies), who reckoned the world would not end before 2060. Off the chart: the Sun becomes a red giant in about 5 billion years, and 64-bit time runs out in 292 billion.</sub>
 
 Everything they were built with has been out of support for over fifteen years, and they run anyway.
 Software usually dies of its dependencies changing under it; these have none left to change.
