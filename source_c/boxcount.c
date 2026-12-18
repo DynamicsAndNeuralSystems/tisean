@@ -313,6 +313,12 @@ int main(int argc,char **argv)
   else
     EPSFAKTOR=1.0;
 
+  if ((long)LENGTH-(long)(maxembed-1)*(long)DELAY <= 0) {
+    fprintf(stderr,"Embedding dimension and delay are too large.\n"
+	    "The delay vector would be longer than the whole series."
+	    " Exiting\n");
+    exit(VECTOR_TOO_LARGE_FOR_LENGTH);
+  }
   length=LENGTH-(maxembed-1)*DELAY;
 
   heps=EPSMAX*EPSFAKTOR;

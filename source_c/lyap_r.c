@@ -259,6 +259,12 @@ int main(int argc,char **argv)
   test_outfile(outfile);
 
   series=(double*)get_series(infile,&length,exclude,column,verbosity);
+  if ((long)length-(long)(delay*(dim-1))-(long)steps-1-(long)mindist < 0) {
+    fprintf(stderr,"Embedding dimension, delay, Theiler window and number of"
+	    " steps are too large.\n"
+	    "The series is too short for them. Exiting\n");
+    exit(VECTOR_TOO_LARGE_FOR_LENGTH);
+  }
   rescale_data(series,length,&min,&max);
 
   if (epsset)

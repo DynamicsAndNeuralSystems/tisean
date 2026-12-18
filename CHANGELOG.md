@@ -19,7 +19,13 @@ The changes come from three sources, credited in each entry:
 - **Fixed running out of memory** on a data file whose last line has no newline: at the end of the file the input routine kept enlarging its buffer, waiting for a newline that never came, until the allocation failed ("Couldn't allocate enough memory", exit 12).
   The last line is now read like any other.
   Output: unchanged for files that end with a newline.
-  *(here; fixed by Marty Kube)*
+  *(here)*
+
+### boxcount
+
+- **Fixed reading past the end of the data** on a series shorter than the largest embedding (e.g. a 3-point file, seen with AddressSanitizer).
+  boxcount now says so and exits with status 100, as d2 does.
+  Output: unchanged for series long enough for the embedding.
 
 ### c1 (and its subroutine d1.f)
 
@@ -119,6 +125,9 @@ The changes come from three sources, credited in each entry:
 - **Ties**: every neighbor tied with the nearest (to within 1e-12, repeated points excluded) contributes with equal weight, instead of whichever was found first, and pairs that merge within the steps followed are left out at every step.
   Output: unchanged when nearest neighbors are unique and never merge; changes with ties.
   *(hctsa)*
+- **Fixed reading past the end of the data** on a series shorter than the embedding plus the steps followed (e.g. a 3-point file, seen with AddressSanitizer).
+  lyap_r now says so and exits with status 100, as d2 does.
+  Output: unchanged for series long enough for the embedding.
 
 ### lyap_spec
 
@@ -193,4 +202,4 @@ The changes come from three sources, credited in each entry:
 - Regression tests (`tests/`) and continuous integration on Linux and macOS, including a build with AddressSanitizer and Fortran bounds checking.
   *(here)*
 - A continuous-integration job that builds the Fortran programs as FORTRAN 77, with `f2c` and `fort77` in place of gfortran (70 of the 80 programs build this way), and a regression test for `upo`.
-  *(here; added by Marty Kube)*
+  *(here)*
