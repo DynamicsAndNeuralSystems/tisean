@@ -43,6 +43,9 @@ ATOL_CASE = {"upo_henon": 1e-5}
 CASES = {
     # d2 and the programs that read its output (NL_d2, NL_GPCorrSum)
     "d2_henon": (["d2 -d1 -M1,4 -t10 -V0 henon.dat"], 0, 60, RTOL),
+    # d2 stops early once it has -N pairs at every length scale; its status
+    # file then read one past the end of the list of length scales
+    "d2_early_stop": (["d2 -d1 -M1,2 -t10 -N100 -V0 henon.dat"], 0, 60, RTOL),
     "d2_c2g_c2t_henon": (["d2 -d1 -M1,4 -t10 -V0 henon.dat",
                           "c2g -V0 henon.dat.c2",
                           "c2t -V0 henon.dat.c2"], 0, 60, RTOL),

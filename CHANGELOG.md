@@ -76,6 +76,9 @@ The changes come from three sources, credited in each entry:
 - Writes correlation sums and slopes with `%.17g` instead of `%e`, so they are not rounded to six significant digits.
   Output: same values, more digits.
   *(hctsa)*
+- **Fixed reading past the end of the list of length scales** when the run stops early because `-N` pairs were found at every length scale (seen with AddressSanitizer, e.g. `-N100` on 1000 points, or the default `-N` on longer series).
+  The `.stat` file then reported a garbage "maximal epsilon"; it now reports the smallest length scale.
+  Output: `.stat` only; the correlation sums are unchanged.
 
 ### delay
 
