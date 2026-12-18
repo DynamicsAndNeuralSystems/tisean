@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: "If you use TISEAN, please cite the paper below."
+title: TISEAN
+abstract: >-
+  A package of programs for nonlinear time-series analysis: embedding,
+  correlation dimension, Lyapunov exponents, nonlinear prediction and noise
+  reduction, surrogate data.
+type: software
+authors:
+  - family-names: Hegger
+    given-names: Rainer
+  - family-names: Kantz
+    given-names: Holger
+  - family-names: Schreiber
+    given-names: Thomas
+version: 3.0.1
+license: GPL-2.0-or-later
+keywords:
+  - nonlinear time series analysis
+  - chaos
+  - correlation dimension
+  - Lyapunov exponents
+  - surrogate data
+  - embedding
+preferred-citation:
+  type: article
+  title: "Practical implementation of nonlinear time series methods: The TISEAN package"
+  authors:
+    - family-names: Hegger
+      given-names: Rainer
+    - family-names: Kantz
+      given-names: Holger
+    - family-names: Schreiber
+      given-names: Thomas
+  journal: Chaos
+  volume: 9
+  issue: 2
+  start: 413
+  end: 435
+  year: 1999
+  doi: 10.1063/1.166424
+references:
+  - type: article
+    title: Surrogate time series
+    authors:
+      - family-names: Schreiber
+        given-names: Thomas
+      - family-names: Schmitz
+        given-names: Andreas
+    journal: Physica D
+    volume: 142
+    start: 346
+    end: 382
+    year: 2000
+    doi: 10.1016/S0167-2789(00)00043-9
