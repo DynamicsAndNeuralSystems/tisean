@@ -111,6 +111,12 @@ CASES = {
     # value was checked from its third character, so "-P 1,0,1" was rejected
     "arima_option_space": (["arima-model -P1,0,1 -l100 -V0 henon.dat",
                             "arima-model -P 1,0,1 -l100 -V0 henon.dat"], 0, 60, 1e-4),
+    # lzo-run, lfo-run, lzo-test: on a series with fewer points than the number of
+    # neighbors (-k), the neighborhood grew for ever; lzo-test's length check
+    # ran before the data were read
+    "lzo_run_too_short": (["lzo-run -V0 three.dat"], 101, 60, RTOL),
+    "lfo_run_too_short": (["lfo-run -V0 three.dat"], 101, 60, RTOL),
+    "lzo_test_too_short": (["lzo-test -V0 three.dat"], 71, 60, RTOL),
     "upo_henon": (["upo -m2 -v0.05 -p1 -n300 -V0 henon.dat",
                    "upo -m2 -v0.1 -p2 -n300 -V0 henon.dat"], 0, 60, 1e-4),
 }

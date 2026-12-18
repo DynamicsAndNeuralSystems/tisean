@@ -144,8 +144,12 @@ The changes come from three sources, credited in each entry:
   Output: unchanged by default (`-t0`).
   *(hctsa)*
 
-### lzo-run, lzo-test
+### lzo-run, lzo-test, lfo-run
 
+- **Fixed a hang** on a series with fewer points than the number of neighbors asked for (`-k`; e.g. a 3-point file): the neighborhood kept growing for ever.
+  The search now gives up once the neighborhood is far larger than the data, and the program exits with status 101 (new code `NOT_ENOUGH_NEIGHBORS`).
+  lzo-test checked its length limit (status 71) before reading the data, when the length was still the `-l` value or its default, and the comparison was unsigned; it now runs after reading, so a series that is too short usually gets status 71 at once.
+  Output: unchanged wherever these programs previously finished.
 - lzo-run: fixing the number of neighbors (`-K`) is off by default, as documented; in 3.0.1 it was always on.
   Output: changes by default.
   *(authors)*

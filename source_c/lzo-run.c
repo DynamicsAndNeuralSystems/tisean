@@ -352,6 +352,12 @@ int main(int argc,char **argv)
       epsilon=epsilon0;
     while (!done) {
       epsilon*=EPSF;
+      if (epsilon > EPSILON_GIVE_UP) {
+	fprintf(stderr,"Found fewer than %u neighbors (-k) even in a "
+		"neighborhood larger than the whole data set: the series is "
+		"too short. Exiting\n",(unsigned int)MINN);
+	exit(NOT_ENOUGH_NEIGHBORS);
+      }
       put_in_boxes();
       actfound=hfind_neighbors();
       if (actfound >= MINN) {
