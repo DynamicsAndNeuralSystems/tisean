@@ -101,7 +101,27 @@ The recipe downloads files that may disappear, so each version of it that builds
 An x86-64 processor: the architecture dates from 2003 and still runs most desktops and servers.
 A Linux kernel that keeps its old system calls: Linux treats breaking old programs as a bug, and static programs from the 1990s still run.
 And one legacy kernel feature, the vsyscall page, which the 2007 C library uses to read the clock: current kernels emulate it by default (`vsyscall=xonly`), but a kernel built or booted with `vsyscall=none` will likely crash these programs, so boot it with `vsyscall=xonly` or use an emulator.
-The prediction, made with all the confidence of a doomsday prophet and checked by no one: they run natively into the 2040s, and under an x86-64 emulator for as long as anyone keeps one, which is probably longer than GitHub will be around. Should they still run after the date, the date will be revised, as is the custom. (And no, 2038 won't get them: on x86-64, time was 64 bits even in 2007.) [Software Heritage](https://www.softwareheritage.org/) archives public GitHub repositories, and a copy of the release kept somewhere else doesn't hurt; the bunker is optional.
+The prediction, made with all the confidence of a doomsday prophet and checked by no one: they run natively into the 2040s, and under an x86-64 emulator for as long as anyone keeps one, which is probably longer than GitHub will be around. Should they still run after the date, the date will be revised, as is the custom. [Software Heritage](https://www.softwareheritage.org/) archives public GitHub repositories, and a copy of the release kept somewhere else doesn't hurt; the bunker is optional.
+
+**Everything else has an end date.** If the pace of change has you rattled (the phone updates every month, the framework was deprecated while you were learning it, last year's laptop already wants replacing), some perspective on what these binaries were built with, and what they run on:
+
+| What | Supported until |
+|---|---|
+| Debian 4.0 "etch", the system they were built on | [February 2010](https://www.debian.org/News/2010/20100121) |
+| g77, the FORTRAN 77 compiler they were built with | its last release, [3.4.6](https://gcc.gnu.org/gcc-3.4/), came out in March 2006, a year *before* TISEAN 3.0.1; gfortran had already replaced it |
+| gcc 4.1, their C compiler | last release [February 2007](https://gcc.gnu.org/gcc-4.1/), no longer supported |
+| Ubuntu 24.04 LTS, which builds the current version here | [May 2029; 2034 with Ubuntu Pro; 2039 with the Legacy add-on](https://ubuntu.com/about/release-cycle), for a fee |
+| x86-64 | no date announced; Intel [proposed dropping](https://www.tomshardware.com/news/intel-ponders-transition-to-64-bit-only-x86s-architecture) the old 16- and 32-bit modes in 2023, then [dropped the proposal](https://www.tomshardware.com/pc-components/cpus/intel-terminates-x86s-initiative-unilateral-quest-to-de-bloat-x86-instruction-set-comes-to-an-end) in December 2024 |
+| The vsyscall page they read the clock from | still emulated; the kernel's default went from full emulation to execute-only in 2019, which they don't mind |
+
+Everything they were built with has been out of support for over fifteen years, and they run anyway.
+Software usually dies of its dependencies changing under it; these have none left to change.
+
+**And 2038?** At 03:14:07 UTC on 19 January 2038, a signed 32-bit count of seconds since 1970 runs out, and programs that keep time that way will think it is December 1901 ([the year 2038 problem](https://en.wikipedia.org/wiki/Year_2038_problem)).
+These are 64-bit programs, and on x86-64 the count was 64 bits even in 2007: it runs out in about 292 billion years, some 21 times the present age of the universe.
+Something else will probably get them first: a kernel without the vsyscall page, the last x86-64 machine going to the recycler, or the AI apocalypse, whichever comes first.
+Should the machines take over, these programs pose no risk to anyone: they never open a network connection, they cannot improve themselves, and they are, as noted, not to be used for navigation.
+The [Lindy effect](https://en.wikipedia.org/wiki/Lindy_effect), the rule of thumb that a thing that doesn't wear out can expect to last about as long again as it already has, gives the 2007 binaries until about 2045, which agrees with the prophet above; we choose to find this reassuring.
 
 **Emulating x86-64 later**, the way people run 1980s Atari programs today, should be easy for these programs.
 x86-64 is documented instruction by instruction in public Intel and AMD manuals, and emulators that run x86-64 Linux programs on other processors already exist (QEMU, Box64, FEX, Apple's Rosetta 2).
