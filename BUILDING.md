@@ -27,6 +27,7 @@ The programs are built in `source_c/`, `source_f/` and `source_f/randomize/`.
 
 The tests run programs on known data and compare their output with reference output in `tests/expected/`, to a relative tolerance of 1e-6 (1e-5 for the single-precision `c1`).
 They cover the programs used by [hctsa](https://github.com/benfulcher/hctsa) (`boxcount`, `c1`, `c2d`, `c2g`, `c2t`, `d2`, `false_nearest`, `lyap_r`, `lyap_spec`, `nrlazy`, `nstat_z`) with hctsa's command lines, every bug fixed here, `--version` and the `tisean` command.
+Twenty-three of the 33 cases that test results and fixes fail on TISEAN 3.0.1; the `fsle` and `nul_line` cases catch their out-of-range reads only in a build with AddressSanitizer.
 `python3 tests/run_tests.py d2_henon upo_henon` runs only the cases named; if a program a case needs was not built, the run stops with "not found".
 Continuous integration runs them on every change with GCC 14, clang on macOS, FORTRAN 77 (f2c) and AddressSanitizer ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 

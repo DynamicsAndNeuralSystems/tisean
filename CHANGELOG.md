@@ -19,16 +19,18 @@ The changes come from three sources, credited in each entry:
 - **Fixed running out of memory** on a data file whose last line has no newline: at the end of the file the input routine kept enlarging its buffer, waiting for a newline that never came, until the allocation failed ("Couldn't allocate enough memory", exit 12).
   The last line is now read like any other.
   Output: unchanged for files that end with a newline.
-  *(here)*
+  *(here; fixed by Marty Kube)*
 - **Fixed reading before the start of the input buffer** on a line that starts with a NUL byte (seen with AddressSanitizer): the routine looked at the last character of a string of length 0.
   Such a line is now read as an empty line.
   Output: unchanged for files without NUL bytes.
+  *(here; fixed by Marty Kube)*
 
 ### arima-model (routines/check_option.c)
 
 - **Fixed `-P` given with a space** (`-P 1,0,1`): the value was checked from its third character, so a valid order was rejected with "Has to be unsigned,unsigned,unsigned" (exit 25), and a value shorter than two characters was read past its end.
   `-P1,0,1` always worked. The fix is in the shared option parser, for any option taking three numbers; arima-model's `-P` is the only one.
   Output: unchanged.
+  *(here; fixed by Marty Kube)*
 
 ### All C programs (routines/search_datafile.c)
 
@@ -42,6 +44,7 @@ The changes come from three sources, credited in each entry:
 - **Fixed reading past the end of the data** on a series shorter than the largest embedding (e.g. a 3-point file, seen with AddressSanitizer).
   boxcount now says so and exits with status 100, as d2 does.
   Output: unchanged for series long enough for the embedding.
+  *(here; fixed by Marty Kube)*
 
 ### c1 (and its subroutine d1.f)
 
@@ -83,6 +86,10 @@ The changes come from three sources, credited in each entry:
 - Writes correlation sums and slopes with `%.17g` instead of `%e`, so they are not rounded to six significant digits.
   Output: same values, more digits.
   *(hctsa)*
+- **Fixed reading past the end of the list of length scales** when the run stops early because `-N` pairs were found at every length scale (seen with AddressSanitizer, e.g. `-N100` on 1000 points, or the default `-N` on longer series).
+  The `.stat` file then reported a garbage "maximal epsilon"; it now reports the smallest length scale.
+  Output: `.stat` only; the correlation sums are unchanged.
+  *(here; fixed by Marty Kube)*
 
 ### delay
 
@@ -144,6 +151,7 @@ The changes come from three sources, credited in each entry:
 - **Fixed reading past the end of the data** on a series shorter than the embedding plus the steps followed (e.g. a 3-point file, seen with AddressSanitizer).
   lyap_r now says so and exits with status 100, as d2 does.
   Output: unchanged for series long enough for the embedding.
+  *(here; fixed by Marty Kube)*
 
 ### lyap_spec
 
@@ -157,6 +165,7 @@ The changes come from three sources, credited in each entry:
   The search now gives up once the neighborhood is far larger than the data, and the program exits with status 101 (new code `NOT_ENOUGH_NEIGHBORS`).
   lzo-test checked its length limit (status 71) before reading the data, when the length was still the `-l` value or its default, and the comparison was unsigned; it now runs after reading, so a series that is too short usually gets status 71 at once.
   Output: unchanged wherever these programs previously finished.
+  *(here; fixed by Marty Kube)*
 - lzo-run: fixing the number of neighbors (`-K`) is off by default, as documented; in 3.0.1 it was always on.
   Output: changes by default.
   *(authors)*
@@ -205,7 +214,7 @@ The changes come from three sources, credited in each entry:
 
 ### New: the tisean command
 
-- **`tisean <program> [options]`** runs any program by name, looking next to itself first, so TISEAN can live in a directory of its own with only `tisean` on PATH.
+- **`tisean <program> [options]`** runs any program by name, looking next to itself first, so TISEAN can live in a directory of its own with only `tisean` on PATH, or a symbolic link to it.
   `--list` lists the programs. `--format tsv|json` converts what a program writes to standard output, and `--convert` converts output files written earlier; the program's exit status is passed on.
   A POSIX shell script (`sh` and `awk`), installed by `make install`.
   Output of the programs themselves: unchanged.
@@ -221,6 +230,7 @@ The changes come from three sources, credited in each entry:
 
 - New `docker/tisean-2007/Dockerfile`: the original 3.0.1 release built with gcc 4.1 and g77 3.4 (Debian etch, 2007), for reproducing results computed with the original. A historical artifact, not for everyday use.
 - `make` now rebuilds the C programs when a file in `source_c/routines/` changes; before, the library was built once and an edit to a routine or header was silently left out until `make clean`.
+  *(here; fixed by Marty Kube)*
 - `configure` finds C compilers again: its test program declared `main` without a return type, which clang 16+ and GCC 14+ reject, so no C programs were built.
   *(here)*
 - `configure` tries `gfortran -std=legacy` and `gfortran`.
@@ -238,4 +248,4 @@ The changes come from three sources, credited in each entry:
 - Regression tests (`tests/`) and continuous integration on Linux and macOS, including a build with AddressSanitizer and Fortran bounds checking.
   *(here)*
 - A continuous-integration job that builds the Fortran programs as FORTRAN 77, with `f2c` and `fort77` in place of gfortran (70 of the 80 programs build this way), and a regression test for `upo`.
-  *(here)*
+  *(here; added by Marty Kube)*
