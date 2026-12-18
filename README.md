@@ -152,10 +152,10 @@ gantt
   32-bit time runs out              :crit, milestone, 2038, 0d
   Limits to Growth growth halts     :crit, milestone, 2030, 0d
   Kurzweil singularity              :crit, milestone, 2045, 0d
-  Newton says not before 2060      :crit, milestone, 2060, 0d
+  Sir Isaac Newton not before 2060  :crit, milestone, 2060, 0d
 ```
 
-<sub>Sources, all real: the [Doomsday Clock](https://thebulletin.org/doomsday-clock/2026-statement/) (nuclear war, climate, AI and biology, set in January 2026); the [AI 2027](https://ai-2027.com/) scenario of superhuman AI; a [2021 check of *The Limits to Growth*](https://doi.org/10.1111/jiec.13084) against the data, whose closest scenarios have growth halting within about a decade, then declining; Ray Kurzweil's singularity in 2045 (*The Singularity Is Near*, 2005); and [Isaac Newton](https://en.wikipedia.org/wiki/Isaac_Newton%27s_occult_studies), who reckoned in a manuscript of 1704 that the world would not end before 2060. Off the chart: the Sun becomes a red giant in about 5 billion years, and 64-bit time runs out in 292 billion.</sub>
+<sub>Sources, all real: the [Doomsday Clock](https://thebulletin.org/doomsday-clock/2026-statement/) (nuclear war, climate, AI and biology, set in January 2026); the [AI 2027](https://ai-2027.com/) scenario of superhuman AI; a [2021 check of *The Limits to Growth*](https://doi.org/10.1111/jiec.13084) against the data, whose closest scenarios have growth halting within about a decade, then declining; Ray Kurzweil's singularity in 2045 (*The Singularity Is Near*, 2005); and [Sir Isaac Newton](https://en.wikipedia.org/wiki/Isaac_Newton%27s_occult_studies), who reckoned in a manuscript of 1704 that the world would not end before 2060. Off the chart: the Sun becomes a red giant in about 5 billion years, and 64-bit time runs out in 292 billion.</sub>
 
 Everything they were built with has been out of support for over fifteen years, and they run anyway.
 Software usually dies of its dependencies changing under it; these have none left to change.
