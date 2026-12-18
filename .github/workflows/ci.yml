@@ -99,17 +99,40 @@ jobs:
             python3 tests/run_tests.py --bindir "$RUNNER_TEMP/tisean/bin"
           fi
 
-  # the 2007 build (docker/tisean-2007): it still builds from the original
-  # release and the archived Debian etch packages, holds all 80 programs and no
-  # shell, and its d2 still gives the reference output
+  # the 2007 build (docker/tisean-2007). The recipe needs downloads that may
+  # disappear (the TISEAN website, debian/eol:etch, archive.debian.org), so
+  # each new version of it that builds is released (once, on a push), and
+  # when it no longer builds the latest released build is checked instead.
+  # Either way: 80 programs, no shell, and d2 gives the reference output.
   historical-2007:
     name: 2007 build of 3.0.1 (Docker)
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build the image
+      - name: Build the image from the recipe
+        id: build
+        continue-on-error: true
         run: docker build -t tisean:3.0.1-2007 docker/tisean-2007
+
+      - name: The recipe no longer builds; use the latest released build
+        if: steps.build.outcome != 'success'
+        run: |
+          tag=$(gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt \
+                --jq '[.[] | select(.tagName | startswith("tisean-3.0.1-2007"))] | sort_by(.createdAt) | last | .tagName // empty')
+          if [ -z "$tag" ]; then
+            echo "::error title=2007 build::the recipe in docker/tisean-2007 no longer builds, and no earlier build has been released"
+            exit 1
+          fi
+          echo "::warning title=2007 build::the recipe in docker/tisean-2007 no longer builds (a download it needs has probably gone); checking the build released as $tag instead"
+          cd "$RUNNER_TEMP"
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p tisean-3.0.1-2007.image.tar.gz -p SHA256SUMS
+          sha256sum -c --ignore-missing SHA256SUMS
+          docker load < tisean-3.0.1-2007.image.tar.gz
 
       - name: Check the image
         run: |
@@ -122,3 +145,19 @@ jobs:
             echo "the image has a shell"; exit 1
           fi
           python3 tests/run_tests.py --bindir "$RUNNER_TEMP/bin2007" d2_henon
+
+      - name: Release the build (once per version of the recipe)
+        if: steps.build.outcome == 'success' && github.event_name != 'pull_request'
+        run: |
+          tag=tisean-3.0.1-2007-$(git rev-parse --short=12 HEAD:docker/tisean-2007/Dockerfile)
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag is already released"; exit 0
+          fi
+          cd "$RUNNER_TEMP"
+          docker save tisean:3.0.1-2007 | gzip -n > tisean-3.0.1-2007.image.tar.gz
+          cp "$GITHUB_WORKSPACE"/docker/tisean-2007/Dockerfile "$GITHUB_WORKSPACE"/docker/tisean-2007/ARCHIVE.md .
+          sha256sum tisean-3.0.1-2007.image.tar.gz Dockerfile ARCHIVE.md > SHA256SUMS
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "TISEAN 3.0.1, 2007 build: not to be used for navigation" \
+            --notes "The original TISEAN 3.0.1 built with gcc 4.1 and g77 3.4 (Debian etch) from docker/tisean-2007, kept in case the recipe stops building. A historical artifact: not to be used for navigation. Load it with: docker load < tisean-3.0.1-2007.image.tar.gz. See ARCHIVE.md." \
+            tisean-3.0.1-2007.image.tar.gz Dockerfile ARCHIVE.md SHA256SUMS

@@ -62,6 +62,7 @@ docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0
 
 The release is fetched from the TISEAN website and checked against its SHA-256; it holds the same files as the `upstream-3.0.1` tag.
 The image holds only the 80 statically linked programs, the release tarball and its license: no shell and no 2007 system.
+The recipe depends on downloads that may disappear (the release, `debian/eol:etch`, archive.debian.org), so continuous integration keeps the result: each new version of the recipe that builds is attached, once, to a release named `tisean-3.0.1-2007-…`, and when the recipe no longer builds the latest such release is checked instead. `docker load < tisean-3.0.1-2007.image.tar.gz` and it runs as above.
 Output files are written to the current directory.
 
 ## Testing
