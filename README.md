@@ -47,6 +47,10 @@ d2 -d1 -M1,4 -t10 -V0 henon.dat            # correlation dimension: writes henon
 tisean --format tsv mutual -V0 henon.dat   # mutual information, as a table
 ```
 
+To check an installed copy, `python3 tests/run_tests.py --bindir ~/.local/bin`.
+The tests compare each program's output on known data with `tests/expected/` (relative tolerance 1e-6), and cover the programs [hctsa](https://github.com/benfulcher/hctsa) uses, every bug fixed here and the `tisean` command; continuous integration runs them on every change with GCC, clang, FORTRAN 77 and AddressSanitizer.
+Bug reports and fixes are welcome.
+
 Windows: use WSL.
 
 ## Using TISEAN
@@ -74,18 +78,6 @@ tisean --format tsv --convert data.dat.d2
 TSV has a header row (`block`, `c1`, `c2`, ...) and one row per data line; blank lines in the output, which separate blocks such as embedding dimensions, become the block number.
 JSON records the program, version, arguments and exit status, and per block the comment lines and the rows; nan and inf become `null`.
 The programs' own output is unchanged. The conversion needs only `sh` and `awk`.
-
-## Checking your installation
-
-```sh
-python3 tests/run_tests.py                         # after make: the programs in source_c/ and source_f/
-python3 tests/run_tests.py --bindir ~/.local/bin   # or the installed programs
-```
-
-The tests run programs on known data and compare their output with reference output in `tests/expected/`, to a relative tolerance of 1e-6 (1e-5 for the single-precision `c1`).
-They cover the programs used by [hctsa](https://github.com/benfulcher/hctsa) (`boxcount`, `c1`, `c2d`, `c2g`, `c2t`, `d2`, `false_nearest`, `lyap_r`, `lyap_spec`, `nrlazy`, `nstat_z`) with hctsa's command lines, every bug fixed here, `--version` and the `tisean` command.
-Continuous integration runs them on every change with GCC, clang, FORTRAN 77 (f2c) and AddressSanitizer.
-Bug reports and fixes for any program are welcome.
 
 ## The original 3.0.1, and reproducing old results
 
