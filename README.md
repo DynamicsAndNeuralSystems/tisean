@@ -75,7 +75,9 @@ The original 3.0.1 is kept runnable here, exactly as released, so that results c
 
 TISEAN 3.0.1 was released in March 2007. Some of the fixes here change results, so a published result computed with 3.0.1 may not be reproduced exactly by the current programs.
 [CHANGELOG.md](CHANGELOG.md) lists the changes by program and says for each whether it changes the output.
-For the exact 2007 results, the original 3.0.1 is kept here built with the compilers of 2007, as 80 statically linked programs that run on any x86-64 Linux with nothing installed:
+For the exact 2007 results, the original 3.0.1 is kept here built with the compilers of 2007. Three ways to run it, easiest first.
+
+**1. The programs.** 80 statically linked programs, in a tarball, that run on any x86-64 Linux with nothing installed:
 
 ```sh
 curl -LO https://github.com/DynamicsAndNeuralSystems/tisean/releases/latest/download/tisean-3.0.1-2007-bin.tar.gz
@@ -83,12 +85,20 @@ tar xzf tisean-3.0.1-2007-bin.tar.gz && cd tisean-3.0.1-2007
 bin/henon -l1000 -V0 -o henon.dat && bin/d2 -d1 -M1,4 -t10 -V0 henon.dat && ls henon.dat.*
 ```
 
-Or as a Docker image, run with the network off:
+**2. The same programs as a Docker image**, run with the network off:
 
 ```sh
 curl -LO https://github.com/DynamicsAndNeuralSystems/tisean/releases/latest/download/tisean-3.0.1-2007.image.tar.gz
 docker load < tisean-3.0.1-2007.image.tar.gz
-docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0.1-2007 d2 -M1,4 data.dat
+docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0.1-2007 henon -l1000 -V0 -o henon.dat
+docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0.1-2007 d2 -d1 -M1,4 -t10 -V0 henon.dat
+```
+
+**3. Built from source**, with gcc 4.1 and g77 3.4 on Debian 4.0 "etch", from the recipe in this repository (it downloads them):
+
+```sh
+git clone https://github.com/DynamicsAndNeuralSystems/tisean.git && cd tisean
+docker build -t tisean:3.0.1-2007 docker/tisean-2007     # then run it as in 2
 ```
 
 **Not to be used for navigation.** It keeps every bug of 3.0.1, including the crashes and hangs fixed here, and runs a long-unsupported system: use it to compare with old results, on data you made yourself, with the network off.
@@ -97,11 +107,12 @@ docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0
 The authors' own later fixes (2007–2015, by Rainer Hegger, with fixes from Piotr Held), prepared for a 3.0.2 that was never released, are merged with their original commits and tagged `authors-2015`.
 Many of the fixes since were developed for [hctsa](https://github.com/benfulcher/hctsa), which runs eleven TISEAN programs on large numbers of time series.
 
-**The 2007 build.** [docker/tisean-2007/Dockerfile](docker/tisean-2007/Dockerfile) builds the original 3.0.1, unmodified, with the compilers of its day: gcc 4.1 and g77 3.4 on Debian 4.0 "etch" (`docker build -t tisean:3.0.1-2007 docker/tisean-2007`).
-The image holds only the 80 programs, the release tarball and its license; [ARCHIVE.md](docker/tisean-2007/ARCHIVE.md) is its archive record, and says how to use the programs decades from now.
-The recipe downloads files that may disappear, so each version of it that builds is attached to a release named `tisean-3.0.1-2007-…`, with the image and the plain archive used above.
+**The 2007 build.** [docker/tisean-2007/Dockerfile](docker/tisean-2007/Dockerfile) builds the original 3.0.1, unmodified; the image holds only the 80 programs, the release tarball and its license.
+[ARCHIVE.md](docker/tisean-2007/ARCHIVE.md) is its archive record, and says how to use the programs decades from now.
+The recipe downloads files that may disappear, so each version of it that builds is attached to a release named `tisean-3.0.1-2007-…`, with the tarball and the image used above.
 
-**How long will the binaries last? A wild guess.** They need three things.
+**How long will the programs last? A wild guess.** This is about the programs in the tarball; the Docker image is the same programs in a convenient wrapper, good for as long as Docker is.
+The programs need three things.
 An x86-64 processor: the architecture dates from 2003 and still runs most desktops and servers.
 A Linux kernel that keeps its old system calls: Linux treats breaking old programs as a bug, and static programs from the 1990s still run.
 And one legacy kernel feature, the vsyscall page, which the 2007 C library uses to read the clock: current kernels emulate it by default (`vsyscall=xonly`), but a kernel built or booted with `vsyscall=none` will likely crash these programs, so boot it with `vsyscall=xonly` or use an emulator.
@@ -132,7 +143,7 @@ gantt
   Ubuntu 24.04 standard support     :2024, 2029
   Ubuntu Pro                        :2029, 2034
   Ubuntu Legacy add-on for a fee    :2034, 2039
-  The 2007 binaries (wild guess)    :active, 2007, 2045
+  Tarball programs (wild guess)     :active, 2007, 2045
   section Predicted collapse
   Y2K (survived)                    :done, milestone, 2000, 0d
   Mayan calendar ends (survived)    :done, milestone, 2012, 0d
@@ -141,7 +152,7 @@ gantt
   32-bit time runs out              :crit, milestone, 2038, 0d
   Limits to Growth decline          :crit, milestone, 2040, 0d
   Kurzweil singularity              :crit, milestone, 2045, 0d
-  Newton end of the world earliest  :crit, milestone, 2060, 0d
+  Newton says not before 2060      :crit, milestone, 2060, 0d
 ```
 
 <sub>Sources, all real: the [Doomsday Clock](https://thebulletin.org/doomsday-clock/2026-statement/) (nuclear war, climate, AI and biology, set in January 2026); the [AI 2027](https://ai-2027.com/) scenario; a [2021 check of *The Limits to Growth*](https://doi.org/10.1111/jiec.13084) against the data, whose closest scenarios turn down around 2040; Ray Kurzweil's singularity in 2045 (*The Singularity Is Near*, 2005); and [Isaac Newton](https://en.wikipedia.org/wiki/Isaac_Newton%27s_occult_studies), who reckoned the world would not end before 2060. Off the chart: the Sun becomes a red giant in about 5 billion years, and 64-bit time runs out in 292 billion.</sub>
