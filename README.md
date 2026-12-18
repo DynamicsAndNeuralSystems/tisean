@@ -101,6 +101,11 @@ TISEAN 3.0.1 was released in March 2007. Some of the fixes here change results, 
   And one legacy kernel feature, the vsyscall page, which the 2007 C library uses to read the clock: current kernels emulate it by default (`vsyscall=xonly`), but a kernel built or booted with `vsyscall=none` will likely crash these programs, so boot it with `vsyscall=xonly` or use an emulator.
   Our guess: they run natively into the 2040s, and under an x86-64 emulator for as long as anyone keeps one, which is probably longer than GitHub will be around; [Software Heritage](https://www.softwareheritage.org/) archives public GitHub repositories, and a copy of the release kept elsewhere doesn't hurt.
 
+  **Emulating x86-64 later**, the way people run 1980s Atari programs today, should be easy for these programs.
+  x86-64 is documented instruction by instruction in public Intel and AMD manuals, and emulators that run x86-64 Linux programs on other processors already exist (QEMU, Box64, FEX, Apple's Rosetta 2).
+  These programs are a small target: statically linked, so there is no operating system to emulate, only ordinary floating-point arithmetic and a dozen Linux system calls (open, read, write, allocate memory, read the clock, exit).
+  Beyond that, the source code in the tarball is C and FORTRAN 77, which will still be compilable long after any particular binary stops running.
+
 ## Citing
 
 If you use TISEAN, please cite R. Hegger, H. Kantz and T. Schreiber, Chaos **9**, 413 (1999), [doi:10.1063/1.166424](https://doi.org/10.1063/1.166424), and, for the surrogate data programs, T. Schreiber and A. Schmitz, *Surrogate time series*, Physica D **142**, 346 (2000), [doi:10.1016/S0167-2789(00)00043-9](https://doi.org/10.1016/S0167-2789(00)00043-9).
