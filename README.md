@@ -90,6 +90,7 @@ TISEAN 3.0.1 was released in March 2007. Some of the fixes here change results, 
 
   **Not to be used for navigation.** It keeps every bug of 3.0.1, including the crashes and hangs fixed here, and runs a long-unsupported system: use it to compare with old results, on data you made yourself, with the network off.
   Its recipe downloads files that may disappear, so each version of the recipe that builds is also attached to a release named `tisean-3.0.1-2007-…`; `docker load < tisean-3.0.1-2007.image.tar.gz` and it runs as above.
+  The programs are statically linked, so the same release also has them as a plain archive, `tisean-3.0.1-2007-bin.tar.gz`, that runs on any x86-64 Linux without Docker; ARCHIVE.md says how to use it decades from now.
 
 ## Citing
 
