@@ -43,6 +43,9 @@ ATOL_CASE = {"upo_henon": 1e-5}
 CASES = {
     # d2 and the programs that read its output (NL_d2, NL_GPCorrSum)
     "d2_henon": (["d2 -d1 -M1,4 -t10 -V0 henon.dat"], 0, 60, RTOL),
+    # d2 stops early once it has -N pairs at every length scale; its status
+    # file then read one past the end of the list of length scales
+    "d2_early_stop": (["d2 -d1 -M1,2 -t10 -N100 -V0 henon.dat"], 0, 60, RTOL),
     "d2_c2g_c2t_henon": (["d2 -d1 -M1,4 -t10 -V0 henon.dat",
                           "c2g -V0 henon.dat.c2",
                           "c2t -V0 henon.dat.c2"], 0, 60, RTOL),
@@ -97,9 +100,6 @@ CASES = {
     # every C program: a last line without a newline made the input routine loop
     # until it ran out of memory
     "no_final_newline": (["delay -M1 -m2 -V0 no_newline.dat"], 0, 60, RTOL),
-    # upo: the fixed point and the period-2 orbit of the Henon map (a = 1.4, b = 0.3),
-    # which are 0.6314 and (0.9758, -0.4758).  The kernel fit puts them at 0.6338
-    # and (0.9819, -0.4915) at these bandwidths.
     # boxcount and lyap_r read past the end of the data on a series shorter than
     # the embedding (seen with AddressSanitizer on a 3-point file)
     "boxcount_too_short": (["boxcount -V0 -o three.box three.dat"], 100, 60, RTOL),
@@ -130,6 +130,9 @@ CASES = {
     # every C program: a data file that cannot be opened is an error; it used to
     # fall back to standard input, so an interactive run waited for typed data
     "missing_datafile": (["corr -V0 no_such_file.dat"], 26, 60, RTOL),
+    # upo: the fixed point and the period-2 orbit of the Henon map (a = 1.4, b = 0.3),
+    # which are 0.6314 and (0.9758, -0.4758).  The kernel fit puts them at 0.6338
+    # and (0.9819, -0.4915) at these bandwidths.
     "upo_henon": (["upo -m2 -v0.05 -p1 -n300 -V0 henon.dat",
                    "upo -m2 -v0.1 -p2 -n300 -V0 henon.dat"], 0, 60, 1e-4),
 }

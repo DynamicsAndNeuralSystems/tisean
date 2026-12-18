@@ -78,6 +78,11 @@ jobs:
           echo "Installed $n programs and the tisean command"
           test "$n" -eq ${{ matrix.programs || 80 }}
           test -x "$RUNNER_TEMP/tisean/bin/tisean"
+          test "$("$RUNNER_TEMP/tisean/bin/tisean" --list | wc -l)" -eq "$n"
+          # with only a symbolic link to tisean on PATH, it still finds them
+          mkdir "$RUNNER_TEMP/onpath"
+          ln -s "$RUNNER_TEMP/tisean/bin/tisean" "$RUNNER_TEMP/onpath/tisean"
+          test "$(PATH="$RUNNER_TEMP/onpath:/usr/bin:/bin" tisean --list | wc -l)" -eq "$n"
 
       - name: Test
         # the programs do not free their memory before exiting, so leaks are not errors

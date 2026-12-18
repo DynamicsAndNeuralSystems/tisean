@@ -4,10 +4,11 @@
 #   tisean <program> [options]                    run it, as if called directly
 #   tisean --format tsv|json <program> [options]  convert what it writes to standard output
 #   tisean --format tsv|json --convert <file>...  convert output files it wrote earlier
-#   tisean --list                                 list the programs found
+#   tisean --list                                 list the TISEAN programs found
 #   tisean --help | --version
 #
-# Programs are looked for next to this script first, then on PATH, so TISEAN can
+# Programs are looked for next to this script first (or, in a source tree, in
+# the build directories), then on PATH, so TISEAN can
 # be installed in a directory of its own with only this script on PATH, and
 # generic names such as delay, rms or events don't collide with other software.
 #
@@ -24,15 +25,39 @@
 
 VERSION="TISEAN 3.0.1"
 
-here=$(cd "$(dirname "$0")" && pwd)
+# the directory of this script, following symbolic links, so that a link to it
+# on PATH (~/.local/bin/tisean) still finds the programs next to the script
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case $link in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
+done
+here=$(cd "$(dirname "$self")" && pwd)
+
+# the TISEAN programs, so that --list shows only these, wherever it looks
+PROGRAMS="addnoise arima-model ar-model ar-run autocor av-d2 boxcount c1 c2d
+  c2g c2naive c2t choose cluster compare corr d2 delay endtoend events
+  extrema false_nearest fsle ghkss henon histogram ikeda intervals lazy
+  lfo-ar lfo-run lfo-test lorenz low121 lyap_k lyap_r lyap_spec lzo-gm
+  lzo-run lzo-test makenoise mem_spec mutual notch nrlazy nstat_z pc pca
+  poincare polyback polynom polynomp polypar predict project
+  randomize_auto_exp_random randomize_autop_exp_random
+  randomize_spikeauto_exp_random randomize_spikespec_exp_event
+  randomize_uneven_exp_random rbf recurr resample rescale rms sav_gol
+  spectrum spikeauto spikespec stp surrogates timerev upo upoembed wiener1
+  wiener2 xc2 xcor xrecur xzero"
 
 usage() {
   sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
 }
 
+# next to this script (installed), then in the build directories (a source
+# tree after make), then on PATH
 find_program() {
   case $1 in */*|.*|"") return 1 ;; esac
-  if [ -x "$here/$1" ] && [ "$1" != tisean ]; then echo "$here/$1"; return 0; fi
+  for d in "$here" "$here/source_c" "$here/source_f" "$here/source_f/randomize"; do
+    if [ -f "$d/$1" ] && [ -x "$d/$1" ] && [ "$1" != tisean ]; then echo "$d/$1"; return 0; fi
+  done
   command -v "$1" 2>/dev/null
 }
 
@@ -102,8 +127,8 @@ while [ $# -gt 0 ]; do
     --help|-h) usage; exit 0 ;;
     --version) echo "$VERSION"; exit 0 ;;
     --list)
-      for p in "$here"/*; do
-        [ -f "$p" ] && [ -x "$p" ] && [ "$(basename "$p")" != tisean ] && basename "$p"
+      for p in $PROGRAMS; do
+        find_program "$p" >/dev/null && echo "$p"
       done
       exit 0 ;;
     --format) format=$2; shift 2 || { echo "tisean: --format needs tsv or json" >&2; exit 2; } ;;
