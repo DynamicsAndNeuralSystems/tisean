@@ -117,6 +117,9 @@ CASES = {
     "lzo_run_too_short": (["lzo-run -V0 three.dat"], 101, 60, RTOL),
     "lfo_run_too_short": (["lfo-run -V0 three.dat"], 101, 60, RTOL),
     "lzo_test_too_short": (["lzo-test -V0 three.dat"], 71, 60, RTOL),
+    # --version prints the version and exits, without reading input
+    "version_c": (["d2 --version"], 0, 60, RTOL),
+    "version_fortran": (["henon --version"], 0, 60, RTOL),
     "upo_henon": (["upo -m2 -v0.05 -p1 -n300 -V0 henon.dat",
                    "upo -m2 -v0.1 -p2 -n300 -V0 henon.dat"], 0, 60, 1e-4),
 }

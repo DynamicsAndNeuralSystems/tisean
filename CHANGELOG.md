@@ -196,6 +196,13 @@ The changes come from three sources, credited in each entry:
   Output: unchanged.
   *(authors)*
 
+### All programs: --help and --version
+
+- **New `--version`**: prints the version and exits with status 0, without reading any input.
+  **New `--help`**: the same as `-h`.
+  Both work in every C and Fortran program (routines/scan_help.c, help.f).
+  Output: unchanged otherwise.
+
 ### Build, tests and documentation
 
 - New `docker/tisean-2007/Dockerfile`: the original 3.0.1 release built with gcc 4.1 and g77 3.4 (Debian etch, 2007), for reproducing results computed with the original. A historical artifact, not for everyday use.
