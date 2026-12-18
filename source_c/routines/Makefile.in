@@ -17,5 +17,8 @@ libddtsa.a: $(ALL)
 	$(AR) $(ARFLAGS) libddtsa.a $?
 	$(RANLIB) libddtsa.a
 
+# recompile every routine when a header changes (after libddtsa.a, the default target)
+$(ALL): tsa.h tisean_cec.h
+
 clean:
 	@rm -f *.a *.o *~ #*#
