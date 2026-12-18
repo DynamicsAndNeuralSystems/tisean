@@ -6,7 +6,7 @@ The original release is on the [TISEAN website](https://www.pks.mpg.de/tisean/).
 
 This repository keeps TISEAN running, in two forms, both from TISEAN 3.0.1, the authors' last release (2007):
 
-- **A current version**, for new work: the same programs, fixed up to modern standards. It builds with today's compilers (GCC, clang, gfortran) on Linux and macOS, with bug fixes, hardening against bad input, a modern command line (`--help` and `--version` on every program, and one `tisean` command with TSV and JSON output), and tests on every change.
+- **A current version**, for new work: the same programs, fixed up to modern standards. It builds with today's compilers (GCC, clang, gfortran) on Linux and macOS, with bug fixes, hardening against bad input, a modern command-line interface (`--help` and the like), tooling for use by people or agents, and tests on every change.
 - **The original, preserved**, for reproducing published results: 3.0.1 exactly as released, built with the compilers of 2007, as long-term binaries. They are statically linked programs for x86-64 Linux that need nothing installed, plus a Docker image, kept as releases of this repository in case the 2007 tools disappear. See [the original 3.0.1](#the-original-301-and-reproducing-old-results).
 
 This is not an official TISEAN release.
@@ -19,28 +19,25 @@ You need a C compiler, a Fortran compiler, `make`, `git` and `python3`:
 sudo apt install build-essential gfortran git python3     # Debian, Ubuntu; on macOS: brew install gcc
 ```
 
-Check out a clean copy, build it, install it into its own `inst/` folder, and check the build against the reference output:
+Get it, build it, and check the build against the reference output:
 
 ```sh
 git clone https://github.com/DynamicsAndNeuralSystems/tisean.git && cd tisean
-./configure --prefix="$PWD/inst" && make && make install
-python3 tests/run_tests.py --bindir inst/bin     # every case should pass
-export PATH="$PWD/inst/bin:$PATH"
+./configure && make
+python3 tests/run_tests.py     # every case should pass
 ```
 
 Try it on the Hénon map:
 
 ```sh
-henon -l1000 -V0 -o henon.dat              # 1000 points of the Hénon map
-d2 -d1 -M1,4 -t10 -V0 henon.dat            # correlation dimension: writes henon.dat.d2, .c2, .h2
-tisean --format tsv mutual -V0 henon.dat   # mutual information, as a table
+./tisean henon -l1000 -V0 -o henon.dat       # 1000 points of the Hénon map
+./tisean d2 -d1 -M1,4 -t10 -V0 henon.dat     # correlation dimension: writes henon.dat.d2, .c2, .h2
+./tisean --format tsv mutual -V0 henon.dat   # mutual information, as a table
 ```
 
-Nothing goes outside the `tisean` folder, so deleting it removes everything; to install for good, configure with `--prefix=$HOME/.local` instead.
-The tests compare each program's output on known data with `tests/expected/` (relative tolerance 1e-6), and cover the programs [hctsa](https://github.com/benfulcher/hctsa) uses, every bug fixed here and the `tisean` command; continuous integration runs them on every change with GCC, clang, FORTRAN 77 and AddressSanitizer.
-Bug reports and fixes are welcome.
+Nothing is installed. To install it, and for macOS, other compilers and the FORTRAN 77 build, see [BUILDING.md](BUILDING.md). Windows: use WSL.
 
-Windows: use WSL.
+**Not to be used for navigation.** Fixed and tested, but like every version of TISEAN it comes with no warranty (see the GPL).
 
 ## Using TISEAN
 
@@ -55,7 +52,7 @@ A program that cannot do what was asked exits with a nonzero status and a messag
 ### The `tisean` command
 
 `tisean d2 -M1,4 data.dat` is the same as `d2 -M1,4 data.dat`.
-`tisean` looks for the programs next to itself first, so you can install TISEAN in a directory of its own and put only `tisean` on your PATH; generic names such as `delay`, `rms` or `events` then don't collide with other software.
+`tisean` looks for the programs next to itself first, so you can install TISEAN in a directory of its own and put only `tisean` (or a link to it) on your PATH, as [BUILDING.md](BUILDING.md) shows; generic names such as `delay`, `rms` or `events` then don't collide with other software.
 
 `--format tsv` or `--format json` converts what a program writes to standard output, and `--convert` converts output files written earlier:
 
@@ -68,36 +65,48 @@ TSV has a header row (`block`, `c1`, `c2`, ...) and one row per data line; blank
 JSON records the program, version, arguments and exit status, and per block the comment lines and the rows; nan and inf become `null`.
 The programs' own output is unchanged. The conversion needs only `sh` and `awk`.
 
+Bug reports and fixes for any program are welcome.
+
 ## The original 3.0.1, and reproducing old results
 
 TISEAN 3.0.1 was released in March 2007. Some of the fixes here change results, so a published result computed with 3.0.1 may not be reproduced exactly by the current programs.
-[CHANGELOG.md](CHANGELOG.md) lists the changes by program and says for each whether it changes the output; the git history has every change since the original.
+[CHANGELOG.md](CHANGELOG.md) lists the changes by program and says for each whether it changes the output.
+For the exact 2007 results, the original 3.0.1 is kept here built with the compilers of 2007, as 80 statically linked programs that run on any x86-64 Linux with nothing installed:
 
-- **The original source.** The first commit is the 3.0.1 tarball exactly as released, tagged `upstream-3.0.1`; `git diff upstream-3.0.1` shows everything that differs.
-  The authors' own later fixes (2007–2015, by Rainer Hegger, with fixes from Piotr Held), prepared for a 3.0.2 that was never released, are merged with their original commits and tagged `authors-2015`.
-  Many of the fixes since were developed for [hctsa](https://github.com/benfulcher/hctsa), which runs eleven TISEAN programs on large numbers of time series.
-- **The 2007 build.** [docker/tisean-2007/Dockerfile](docker/tisean-2007/Dockerfile) builds the original 3.0.1, unmodified, with the compilers of its day: gcc 4.1 and g77 3.4 on Debian 4.0 "etch".
-  The image holds only the 80 statically linked programs, the release tarball and its license; [ARCHIVE.md](docker/tisean-2007/ARCHIVE.md) is its archive record.
+```sh
+curl -LO https://github.com/DynamicsAndNeuralSystems/tisean/releases/latest/download/tisean-3.0.1-2007-bin.tar.gz
+tar xzf tisean-3.0.1-2007-bin.tar.gz && cd tisean-3.0.1-2007
+bin/henon -l1000 -V0 -o henon.dat && bin/d2 -d1 -M1,4 -t10 -V0 henon.dat && ls henon.dat.*
+```
 
-  ```sh
-  docker build -t tisean:3.0.1-2007 docker/tisean-2007
-  docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0.1-2007 d2 -M1,4 data.dat
-  ```
+Or as a Docker image, run with the network off:
 
-  **Not to be used for navigation.** It keeps every bug of 3.0.1, including the crashes and hangs fixed here, and runs a long-unsupported system: use it to compare with old results, on data you made yourself, with the network off.
-  Its recipe downloads files that may disappear, so each version of the recipe that builds is also attached to a release named `tisean-3.0.1-2007-…`; `docker load < tisean-3.0.1-2007.image.tar.gz` and it runs as above.
-  The programs are statically linked, so the same release also has them as a plain archive, `tisean-3.0.1-2007-bin.tar.gz`, that runs on any x86-64 Linux without Docker; ARCHIVE.md says how to use it decades from now.
+```sh
+curl -LO https://github.com/DynamicsAndNeuralSystems/tisean/releases/latest/download/tisean-3.0.1-2007.image.tar.gz
+docker load < tisean-3.0.1-2007.image.tar.gz
+docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0.1-2007 d2 -M1,4 data.dat
+```
 
-  **How long will the binaries last? A guess.** They need three things.
-  An x86-64 processor: the architecture dates from 2003 and still runs most desktops and servers.
-  A Linux kernel that keeps its old system calls: Linux treats breaking old programs as a bug, and static programs from the 1990s still run.
-  And one legacy kernel feature, the vsyscall page, which the 2007 C library uses to read the clock: current kernels emulate it by default (`vsyscall=xonly`), but a kernel built or booted with `vsyscall=none` will likely crash these programs, so boot it with `vsyscall=xonly` or use an emulator.
-  A guess, author unknown: they run natively into the 2040s, and under an x86-64 emulator for as long as anyone keeps one, which is probably longer than GitHub will be around; [Software Heritage](https://www.softwareheritage.org/) archives public GitHub repositories, and a copy of the release kept elsewhere doesn't hurt.
+**Not to be used for navigation.** It keeps every bug of 3.0.1, including the crashes and hangs fixed here, and runs a long-unsupported system: use it to compare with old results, on data you made yourself, with the network off.
 
-  **Emulating x86-64 later**, the way people run 1980s Atari programs today, should be easy for these programs.
-  x86-64 is documented instruction by instruction in public Intel and AMD manuals, and emulators that run x86-64 Linux programs on other processors already exist (QEMU, Box64, FEX, Apple's Rosetta 2).
-  These programs are a small target: statically linked, so there is no operating system to emulate, only ordinary floating-point arithmetic and a dozen Linux system calls (open, read, write, allocate memory, read the clock, exit).
-  Beyond that, the source code in the tarball is C and FORTRAN 77, which will still be compilable long after any particular binary stops running.
+**The original source.** The first commit is the 3.0.1 tarball exactly as released, tagged `upstream-3.0.1`; `git diff upstream-3.0.1` shows everything that differs.
+The authors' own later fixes (2007–2015, by Rainer Hegger, with fixes from Piotr Held), prepared for a 3.0.2 that was never released, are merged with their original commits and tagged `authors-2015`.
+Many of the fixes since were developed for [hctsa](https://github.com/benfulcher/hctsa), which runs eleven TISEAN programs on large numbers of time series.
+
+**The 2007 build.** [docker/tisean-2007/Dockerfile](docker/tisean-2007/Dockerfile) builds the original 3.0.1, unmodified, with the compilers of its day: gcc 4.1 and g77 3.4 on Debian 4.0 "etch" (`docker build -t tisean:3.0.1-2007 docker/tisean-2007`).
+The image holds only the 80 programs, the release tarball and its license; [ARCHIVE.md](docker/tisean-2007/ARCHIVE.md) is its archive record, and says how to use the programs decades from now.
+The recipe downloads files that may disappear, so each version of it that builds is attached to a release named `tisean-3.0.1-2007-…`, with the image and the plain archive used above.
+
+**How long will the binaries last? A guess.** They need three things.
+An x86-64 processor: the architecture dates from 2003 and still runs most desktops and servers.
+A Linux kernel that keeps its old system calls: Linux treats breaking old programs as a bug, and static programs from the 1990s still run.
+And one legacy kernel feature, the vsyscall page, which the 2007 C library uses to read the clock: current kernels emulate it by default (`vsyscall=xonly`), but a kernel built or booted with `vsyscall=none` will likely crash these programs, so boot it with `vsyscall=xonly` or use an emulator.
+A guess, author unknown: they run natively into the 2040s, and under an x86-64 emulator for as long as anyone keeps one, which is probably longer than GitHub will be around; [Software Heritage](https://www.softwareheritage.org/) archives public GitHub repositories, and a copy of the release kept elsewhere doesn't hurt.
+
+**Emulating x86-64 later**, the way people run 1980s Atari programs today, should be easy for these programs.
+x86-64 is documented instruction by instruction in public Intel and AMD manuals, and emulators that run x86-64 Linux programs on other processors already exist (QEMU, Box64, FEX, Apple's Rosetta 2).
+These programs are a small target: statically linked, so there is no operating system to emulate, only ordinary floating-point arithmetic and a dozen Linux system calls (open, read, write, allocate memory, read the clock, exit).
+Beyond that, the source code in the tarball is C and FORTRAN 77, which will still be compilable long after any particular binary stops running.
 
 ## Citing
 
