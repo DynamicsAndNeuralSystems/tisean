@@ -25,7 +25,14 @@
 
 VERSION="TISEAN 3.0.1"
 
-here=$(cd "$(dirname "$0")" && pwd)
+# the directory of this script, following symbolic links, so that a link to it
+# on PATH (~/.local/bin/tisean) still finds the programs next to the script
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case $link in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
+done
+here=$(cd "$(dirname "$self")" && pwd)
 
 # the TISEAN programs, so that --list shows only these, wherever it looks
 PROGRAMS="addnoise arima-model ar-model ar-run autocor av-d2 boxcount c1 c2d
