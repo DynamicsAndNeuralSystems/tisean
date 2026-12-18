@@ -20,6 +20,9 @@ The changes come from three sources, credited in each entry:
   The last line is now read like any other.
   Output: unchanged for files that end with a newline.
   *(here)*
+- **Fixed reading before the start of the input buffer** on a line that starts with a NUL byte (seen with AddressSanitizer): the routine looked at the last character of a string of length 0.
+  Such a line is now read as an empty line.
+  Output: unchanged for files without NUL bytes.
 
 ### boxcount
 
