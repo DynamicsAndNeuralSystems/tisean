@@ -98,3 +98,27 @@ jobs:
           else
             python3 tests/run_tests.py --bindir "$RUNNER_TEMP/tisean/bin"
           fi
+
+  # the 2007 build (docker/tisean-2007): it still builds from the original
+  # release and the archived Debian etch packages, holds all 80 programs and no
+  # shell, and its d2 still gives the reference output
+  historical-2007:
+    name: 2007 build of 3.0.1 (Docker)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t tisean:3.0.1-2007 docker/tisean-2007
+
+      - name: Check the image
+        run: |
+          c=$(docker create tisean:3.0.1-2007 x)
+          docker cp "$c":/bin "$RUNNER_TEMP/bin2007"
+          docker rm "$c"
+          n=$(ls "$RUNNER_TEMP/bin2007" | wc -l)
+          echo "$n programs"; test "$n" -eq 80
+          if docker run --rm --network none tisean:3.0.1-2007 sh -c true 2>/dev/null; then
+            echo "the image has a shell"; exit 1
+          fi
+          python3 tests/run_tests.py --bindir "$RUNNER_TEMP/bin2007" d2_henon
