@@ -127,6 +127,9 @@ CASES = {
                           "tisean d2 -d1 -M1,2 -t10 -V0 henon.dat",
                           "tisean --format json --convert henon.dat.d2"], 0, 60, RTOL),
     "wrapper_exit_status": (["tisean --format json lyap_r -V0 three.dat"], 100, 60, RTOL),
+    # every C program: a data file that cannot be opened is an error; it used to
+    # fall back to standard input, so an interactive run waited for typed data
+    "missing_datafile": (["corr -V0 no_such_file.dat"], 26, 60, RTOL),
     "upo_henon": (["upo -m2 -v0.05 -p1 -n300 -V0 henon.dat",
                    "upo -m2 -v0.1 -p2 -n300 -V0 henon.dat"], 0, 60, 1e-4),
 }
