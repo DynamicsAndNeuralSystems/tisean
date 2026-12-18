@@ -207,6 +207,7 @@ The changes come from three sources, credited in each entry:
 
 ### Build, tests and documentation
 
+- New `docker/tisean-2007/Dockerfile`: the original 3.0.1 release built with gcc 4.1 and g77 3.4 (Debian etch, 2007), for reproducing results computed with the original. A historical artifact, not for everyday use.
 - `make` now rebuilds the C programs when a file in `source_c/routines/` changes; before, the library was built once and an edit to a routine or header was silently left out until `make clean`.
   *(here; fixed by Marty Kube)*
 - `configure` finds C compilers again: its test program declared `main` without a return type, which clang 16+ and GCC 14+ reject, so no C programs were built.

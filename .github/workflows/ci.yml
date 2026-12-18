@@ -98,3 +98,88 @@ jobs:
           else
             python3 tests/run_tests.py --bindir "$RUNNER_TEMP/tisean/bin"
           fi
+
+  # the 2007 build (docker/tisean-2007). The recipe needs downloads that may
+  # disappear (the TISEAN website, debian/eol:etch, archive.debian.org), so
+  # each new version of it that builds is released (once, on a push), and
+  # when it no longer builds the latest released build is checked instead.
+  # Either way: 80 programs, no shell, and d2 gives the reference output.
+  historical-2007:
+    name: 2007 build of 3.0.1 (Docker)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image from the recipe
+        id: build
+        continue-on-error: true
+        run: docker build -t tisean:3.0.1-2007 docker/tisean-2007
+
+      - name: The recipe no longer builds; use the latest released build
+        if: steps.build.outcome != 'success'
+        run: |
+          tag=$(gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt \
+                --jq '[.[] | select(.tagName | startswith("tisean-3.0.1-2007"))] | sort_by(.createdAt) | last | .tagName // empty')
+          if [ -z "$tag" ]; then
+            echo "::error title=2007 build::the recipe in docker/tisean-2007 no longer builds, and no earlier build has been released"
+            exit 1
+          fi
+          echo "::warning title=2007 build::the recipe in docker/tisean-2007 no longer builds (a download it needs has probably gone); checking the build released as $tag instead"
+          cd "$RUNNER_TEMP"
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p tisean-3.0.1-2007.image.tar.gz -p SHA256SUMS
+          sha256sum -c --ignore-missing SHA256SUMS
+          docker load < tisean-3.0.1-2007.image.tar.gz
+
+      - name: Check the image
+        run: |
+          c=$(docker create tisean:3.0.1-2007 x)
+          docker cp "$c":/bin "$RUNNER_TEMP/bin2007"
+          docker rm "$c"
+          n=$(ls "$RUNNER_TEMP/bin2007" | wc -l)
+          echo "$n programs"; test "$n" -eq 80
+          if docker run --rm --network none tisean:3.0.1-2007 sh -c true 2>/dev/null; then
+            echo "the image has a shell"; exit 1
+          fi
+          python3 tests/run_tests.py --bindir "$RUNNER_TEMP/bin2007" d2_henon
+
+      # chain of custody: the release tarball in the image is the one from the
+      # TISEAN website (its SHA-256), and holds the same files as the tag
+      # upstream-3.0.1, the first commit of this repository (the tarball also
+      # has two empty directories, which git cannot hold)
+      - name: Check the chain of custody
+        run: |
+          c=$(docker create tisean:3.0.1-2007 x)
+          docker cp "$c":/share/tisean/source/TISEAN_3.0.1.tar.gz "$RUNNER_TEMP/"
+          docker rm "$c"
+          echo "cd6662505a2e411218f5d34ccb8bf206a6148b6c79b1cc8e4fa4dc11dfd00534  $RUNNER_TEMP/TISEAN_3.0.1.tar.gz" | sha256sum -c -
+          git fetch --no-tags --depth=1 origin refs/tags/upstream-3.0.1:refs/tags/upstream-3.0.1
+          mkdir "$RUNNER_TEMP/tar" "$RUNNER_TEMP/tag"
+          tar xzf "$RUNNER_TEMP/TISEAN_3.0.1.tar.gz" -C "$RUNNER_TEMP/tar"
+          git archive upstream-3.0.1 | tar -x -C "$RUNNER_TEMP/tag"
+          sums() { (cd "$1" && find . -type f -print0 | sort -z | xargs -0 sha256sum); }
+          sums "$RUNNER_TEMP/tar/Tisean_3.0.1" > "$RUNNER_TEMP/tar.sums"
+          sums "$RUNNER_TEMP/tag" > "$RUNNER_TEMP/tag.sums"
+          diff "$RUNNER_TEMP/tar.sums" "$RUNNER_TEMP/tag.sums"
+          echo "$(wc -l < "$RUNNER_TEMP/tag.sums") files, identical to the tag upstream-3.0.1"
+
+      - name: Release the build (once per version of the recipe)
+        if: steps.build.outcome == 'success' && github.event_name != 'pull_request'
+        run: |
+          tag=tisean-3.0.1-2007-$(git rev-parse --short=12 HEAD:docker/tisean-2007/Dockerfile)
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag is already released"; exit 0
+          fi
+          cd "$RUNNER_TEMP"
+          docker save tisean:3.0.1-2007 | gzip -n > tisean-3.0.1-2007.image.tar.gz
+          "$GITHUB_WORKSPACE"/docker/tisean-2007/make-tarball.sh tisean:3.0.1-2007 .
+          cp "$GITHUB_WORKSPACE"/docker/tisean-2007/Dockerfile "$GITHUB_WORKSPACE"/docker/tisean-2007/ARCHIVE.md .
+          sha256sum tisean-3.0.1-2007.image.tar.gz tisean-3.0.1-2007-bin.tar.gz Dockerfile ARCHIVE.md > SHA256SUMS
+          # marked latest: the README downloads the 2007 build as releases/latest
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "TISEAN 3.0.1, 2007 build" \
+            --notes "The original TISEAN 3.0.1 built with gcc 4.1 and g77 3.4 (Debian etch) from docker/tisean-2007, kept in case the recipe stops building. A historical artifact, for reproducing results computed with the original. Load it with: docker load < tisean-3.0.1-2007.image.tar.gz, or use the programs without Docker from tisean-3.0.1-2007-bin.tar.gz. See ARCHIVE.md." \
+            tisean-3.0.1-2007.image.tar.gz tisean-3.0.1-2007-bin.tar.gz Dockerfile ARCHIVE.md SHA256SUMS
