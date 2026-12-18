@@ -74,8 +74,10 @@ jobs:
       - name: Install
         run: |
           make install
-          echo "Installed $(ls "$RUNNER_TEMP/tisean/bin" | wc -l) programs"
-          test "$(ls "$RUNNER_TEMP/tisean/bin" | wc -l)" -eq ${{ matrix.programs || 80 }}
+          n=$(ls "$RUNNER_TEMP/tisean/bin" | grep -vx tisean | wc -l)
+          echo "Installed $n programs and the tisean command"
+          test "$n" -eq ${{ matrix.programs || 80 }}
+          test -x "$RUNNER_TEMP/tisean/bin/tisean"
 
       - name: Test
         # the programs do not free their memory before exiting, so leaks are not errors

@@ -120,6 +120,13 @@ CASES = {
     # --version prints the version and exits, without reading input
     "version_c": (["d2 --version"], 0, 60, RTOL),
     "version_fortran": (["henon --version"], 0, 60, RTOL),
+    # the tisean wrapper: runs a program by name, and converts its output
+    "wrapper_tsv_json": (["tisean mutual -V0 henon.dat",
+                          "tisean --format tsv mutual -V0 henon.dat",
+                          "tisean --format json mutual -V0 henon.dat",
+                          "tisean d2 -d1 -M1,2 -t10 -V0 henon.dat",
+                          "tisean --format json --convert henon.dat.d2"], 0, 60, RTOL),
+    "wrapper_exit_status": (["tisean --format json lyap_r -V0 three.dat"], 100, 60, RTOL),
     "upo_henon": (["upo -m2 -v0.05 -p1 -n300 -V0 henon.dat",
                    "upo -m2 -v0.1 -p2 -n300 -V0 henon.dat"], 0, 60, 1e-4),
 }
@@ -129,7 +136,7 @@ def find_binaries(bindir):
     """Directories to search for the TISEAN programs, in order."""
     if bindir:
         return [Path(bindir).resolve()]
-    return [ROOT / "source_c", ROOT / "source_f", ROOT / "source_f" / "randomize"]
+    return [ROOT / "source_c", ROOT / "source_f", ROOT / "source_f" / "randomize", ROOT]
 
 
 def resolve(cmd, dirs):
@@ -153,8 +160,11 @@ def run_case(name, dirs):
         status = None
         for i, cmd in enumerate(cmds):
             try:
+                # PATH too, so the tisean wrapper finds the programs it runs
+                env = dict(os.environ, PATH=os.pathsep.join(map(str, dirs)) + os.pathsep
+                           + os.environ.get("PATH", ""))
                 proc = subprocess.run(resolve(cmd, dirs), cwd=tmp, capture_output=True,
-                                      text=True, errors="replace", timeout=timeout)
+                                      text=True, errors="replace", timeout=timeout, env=env)
             except subprocess.TimeoutExpired:
                 return "timeout", {}
             status = proc.returncode

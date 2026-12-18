@@ -196,6 +196,13 @@ The changes come from three sources, credited in each entry:
   Output: unchanged.
   *(authors)*
 
+### New: the tisean command
+
+- **`tisean <program> [options]`** runs any program by name, looking next to itself first, so TISEAN can live in a directory of its own with only `tisean` on PATH.
+  `--list` lists the programs. `--format tsv|json` converts what a program writes to standard output, and `--convert` converts output files written earlier; the program's exit status is passed on.
+  A POSIX shell script (`sh` and `awk`), installed by `make install`.
+  Output of the programs themselves: unchanged.
+
 ### All programs: --help and --version
 
 - **New `--version`**: prints the version and exits with status 0, without reading any input.

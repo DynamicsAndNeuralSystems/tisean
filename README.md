@@ -46,6 +46,23 @@ make install
 
 Windows is not supported directly; use WSL.
 
+### The `tisean` command
+
+`make install` also installs `tisean`, which runs any program by name: `tisean d2 -M1,4 data.dat` is the same as `d2 -M1,4 data.dat`.
+It looks for the programs next to itself first, so you can install TISEAN in a directory of its own and put only `tisean` on your PATH; generic names such as `delay`, `rms` or `events` then don't collide with other software.
+`tisean --list` lists the programs, and every program also takes `--help` and `--version`.
+
+`--format tsv` or `--format json` converts what a program writes to standard output:
+
+```sh
+tisean --format json mutual -V0 data.dat > mutual.json
+tisean --format tsv --convert data.dat.d2     # an output file written earlier
+```
+
+TSV has a header row (`block`, `c1`, `c2`, ...) and one row per data line; blank lines in the output, which separate blocks such as embedding dimensions, become the block number.
+JSON records the program, version, arguments and exit status, and per block the comment lines and the rows; nan and inf become `null`.
+The default output is unchanged. The conversion needs only `sh` and `awk`.
+
 ## The 2007 build (a historical artifact)
 
 [docker/tisean-2007/Dockerfile](docker/tisean-2007/Dockerfile) builds the original TISEAN 3.0.1 release, unmodified, with the compilers of its day: gcc 4.1 and g77 3.4 from Debian 4.0 "etch" (2007).
