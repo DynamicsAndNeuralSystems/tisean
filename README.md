@@ -96,6 +96,15 @@ For the exact 2007 results, and as a record of the work, 3.0.1 is archived here 
 - Continuous integration checks every build: 80 programs, no shell, and `d2` reproduces the reference output.
 - The recipe downloads files that may disappear, so each version of it that builds is kept as a release named `tisean-3.0.1-2007-…`, with the tarball, the image and [ARCHIVE.md](docker/tisean-2007/ARCHIVE.md), its archive record.
 
+**Chain of custody.** Every link can be checked by hand, and continuous integration checks them on every build of the 2007 programs:
+
+| Link | Identity |
+|---|---|
+| The release on the TISEAN website, [`TISEAN_3.0.1.tar.gz`](https://www.pks.mpg.de/tisean/TISEAN_3.0.1.tar.gz) | SHA-256 `cd6662505a2e411218f5d34ccb8bf206a6148b6c79b1cc8e4fa4dc11dfd00534` |
+| The tag `upstream-3.0.1`, the first commit of this repository | commit `bc54f4b3eadbf3f5abccf97e80b56a002735610f`, holding the same 890 files, byte for byte (the tarball also has two empty directories, which git cannot hold) |
+| The copy kept in the 2007 Docker image, `/share/tisean/source/TISEAN_3.0.1.tar.gz` | the same SHA-256 as the release on the website |
+| Each 2007 release (`tisean-3.0.1-2007-…`) | its `SHA256SUMS` lists the SHA-256 of the programs tarball and the image |
+
 Three ways to run it, easiest first.
 
 **1. The programs.** 80 statically linked programs, in a tarball, that run on any x86-64 Linux with nothing installed:
