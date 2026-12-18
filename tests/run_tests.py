@@ -107,6 +107,10 @@ CASES = {
     # every C program: a line starting with a NUL byte made the input routine
     # read the byte before its buffer (seen with AddressSanitizer)
     "nul_line": (["delay -M1 -m2 -V0 nul_line.dat"], 0, 60, RTOL),
+    # options taking three numbers (arima-model -P): given after a space, the
+    # value was checked from its third character, so "-P 1,0,1" was rejected
+    "arima_option_space": (["arima-model -P1,0,1 -l100 -V0 henon.dat",
+                            "arima-model -P 1,0,1 -l100 -V0 henon.dat"], 0, 60, 1e-4),
     "upo_henon": (["upo -m2 -v0.05 -p1 -n300 -V0 henon.dat",
                    "upo -m2 -v0.1 -p2 -n300 -V0 henon.dat"], 0, 60, 1e-4),
 }
