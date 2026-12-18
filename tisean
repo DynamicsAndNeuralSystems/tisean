@@ -1,0 +1,173 @@
+#!/bin/sh
+# tisean: run a TISEAN program by name, optionally converting its output.
+#
+#   tisean <program> [options]                    run it, as if called directly
+#   tisean --format tsv|json <program> [options]  convert what it writes to standard output
+#   tisean --format tsv|json --convert <file>...  convert output files it wrote earlier
+#   tisean --list                                 list the TISEAN programs found
+#   tisean --help | --version
+#
+# Programs are looked for next to this script first (or, in a source tree, in
+# the build directories), then on PATH, so TISEAN can
+# be installed in a directory of its own with only this script on PATH, and
+# generic names such as delay, rms or events don't collide with other software.
+#
+# The formats (opt-in; the default output is unchanged):
+#   tsv   a header row "block<TAB>c1<TAB>c2...", then one row per data line,
+#         tab-separated. Blank lines in the output separate blocks (e.g. one per
+#         embedding dimension), numbered from 1. Comment lines (#) are left out.
+#   json  {"program", "version", "arguments", "exit_status",
+#          "blocks": [{"comments": [...], "rows": [[...], ...]}]}.
+#         Numbers are written as JSON numbers; nan and inf as null. Comment lines
+#         are kept per block, without the leading #.
+# Messages go to standard error as before, and the program's exit status is
+# passed on.
+
+VERSION="TISEAN 3.0.1"
+
+# the directory of this script, following symbolic links, so that a link to it
+# on PATH (~/.local/bin/tisean) still finds the programs next to the script
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case $link in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
+done
+here=$(cd "$(dirname "$self")" && pwd)
+
+# the TISEAN programs, so that --list shows only these, wherever it looks
+PROGRAMS="addnoise arima-model ar-model ar-run autocor av-d2 boxcount c1 c2d
+  c2g c2naive c2t choose cluster compare corr d2 delay endtoend events
+  extrema false_nearest fsle ghkss henon histogram ikeda intervals lazy
+  lfo-ar lfo-run lfo-test lorenz low121 lyap_k lyap_r lyap_spec lzo-gm
+  lzo-run lzo-test makenoise mem_spec mutual notch nrlazy nstat_z pc pca
+  poincare polyback polynom polynomp polypar predict project
+  randomize_auto_exp_random randomize_autop_exp_random
+  randomize_spikeauto_exp_random randomize_spikespec_exp_event
+  randomize_uneven_exp_random rbf recurr resample rescale rms sav_gol
+  spectrum spikeauto spikespec stp surrogates timerev upo upoembed wiener1
+  wiener2 xc2 xcor xrecur xzero"
+
+usage() {
+  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+# next to this script (installed), then in the build directories (a source
+# tree after make), then on PATH
+find_program() {
+  case $1 in */*|.*|"") return 1 ;; esac
+  for d in "$here" "$here/source_c" "$here/source_f" "$here/source_f/randomize"; do
+    if [ -f "$d/$1" ] && [ -x "$d/$1" ] && [ "$1" != tisean ]; then echo "$d/$1"; return 0; fi
+  done
+  command -v "$1" 2>/dev/null
+}
+
+# convert whitespace-separated output on stdin; $1 = tsv or json
+convert() {
+  awk -v fmt="$1" -v prog="$2" -v version="$VERSION" -v status="$3" -v args="$4" '
+    function jstr(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); gsub(/\t/, "\\t", s); gsub(/\r/, "\\r", s); return "\"" s "\"" }
+    function jnum(t,   l) {
+      l = tolower(t); gsub(/d/, "e", l)
+      if (l ~ /nan|inf/) return "null"
+      if (l !~ /^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)(e[-+]?[0-9]+)?$/) return jstr(t)
+      if (l ~ /^-?(0|[1-9][0-9]*)(\.[0-9]+)?(e[-+]?[0-9]+)?$/) return l   # already a JSON number
+      return sprintf("%.17g", l + 0)                                   # e.g. .5, 0., 1.e-2, +3
+    }
+    # JSON: a block is open while "open" is 1; phase 0 = in its comments, 1 = in its rows
+    function openblock() {
+      if (fmt == "json") printf "%s\n  {\"comments\": [", (nb > 0 ? "," : "")
+      nb++; open = 1; phase = 0; nc = 0; nr = 0
+    }
+    function closeblock() {
+      if (fmt == "json") printf "%s", (phase == 0 ? "], \"rows\": []}" : "]}")
+      open = 0
+    }
+    BEGIN {
+      nb = 0; open = 0
+      if (fmt == "json") {
+        printf "{\"program\": %s, \"version\": %s, \"arguments\": [", (prog == "" ? "null" : jstr(prog)), jstr(version)
+        n = split(args, a, "\037"); first = 1
+        for (i = 1; i <= n; i++) if (a[i] != "") { printf "%s%s", (first ? "" : ", "), jstr(a[i]); first = 0 }
+        printf "], \"exit_status\": %s, \"blocks\": [", (status == "" ? "null" : status)
+      }
+    }
+    /^[ \t]*$/ { if (open) closeblock(); next }
+    /^[ \t]*#/ {
+      if (open && phase == 1) closeblock()     # a comment after data starts a new block
+      if (!open) openblock()
+      if (fmt == "json") { c = $0; sub(/^[ \t]*#[ \t]*/, "", c); printf "%s%s", (nc > 0 ? ", " : ""), jstr(c) }
+      nc++; next
+    }
+    {
+      if (!open) openblock()
+      if (fmt == "tsv") {
+        if (NF > maxnf) maxnf = NF
+        line = nb; for (i = 1; i <= NF; i++) line = line "\t" $i
+        rows[++total] = line; phase = 1; next
+      }
+      if (phase == 0) { printf "], \"rows\": [\n    "; phase = 1 } else printf ",\n    "
+      printf "["
+      for (i = 1; i <= NF; i++) printf "%s%s", (i > 1 ? ", " : ""), jnum($i)
+      printf "]"; nr++
+    }
+    END {
+      if (fmt == "tsv") {
+        h = "block"; for (i = 1; i <= maxnf; i++) h = h "\tc" i
+        print h; for (i = 1; i <= total; i++) print rows[i]
+      } else {
+        if (open) closeblock()
+        printf "\n]}\n"
+      }
+    }'
+}
+
+format=""
+convert_files=0
+while [ $# -gt 0 ]; do
+  case $1 in
+    --help|-h) usage; exit 0 ;;
+    --version) echo "$VERSION"; exit 0 ;;
+    --list)
+      for p in $PROGRAMS; do
+        find_program "$p" >/dev/null && echo "$p"
+      done
+      exit 0 ;;
+    --format) format=$2; shift 2 || { echo "tisean: --format needs tsv or json" >&2; exit 2; } ;;
+    --format=*) format=${1#--format=}; shift ;;
+    --convert) convert_files=1; shift ;;
+    -*) echo "tisean: unknown option $1 (see tisean --help)" >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
+
+case $format in
+  ""|tsv|json) ;;
+  *) echo "tisean: --format must be tsv or json" >&2; exit 2 ;;
+esac
+
+if [ $convert_files = 1 ]; then
+  [ -n "$format" ] || { echo "tisean: --convert needs --format tsv or json" >&2; exit 2; }
+  [ $# -gt 0 ] || { echo "tisean: --convert needs file names" >&2; exit 2; }
+  for f in "$@"; do
+    [ -r "$f" ] || { echo "tisean: cannot read $f" >&2; exit 26; }
+    convert "$format" "" "" "$f" < "$f"
+  done
+  exit 0
+fi
+
+[ $# -gt 0 ] || { usage >&2; exit 2; }
+prog=$1; shift
+path=$(find_program "$prog") || { echo "tisean: no program called $prog (see tisean --list)" >&2; exit 127; }
+
+if [ -z "$format" ]; then
+  exec "$path" "$@"
+fi
+
+# arguments joined with the unit separator, for the JSON record
+args=""
+for a in "$@"; do args="$args$a$(printf '\037')"; done
+out=$(mktemp "${TMPDIR:-/tmp}/tisean.XXXXXX") || exit 1
+trap 'rm -f "$out"' EXIT HUP INT TERM
+"$path" "$@" > "$out"
+status=$?
+convert "$format" "$prog" "$status" "$args" < "$out"
+exit $status
