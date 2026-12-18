@@ -33,7 +33,9 @@ char* myfgets(char *str,int *size,FILE *fin,unsigned int verbosity)
   if (ret == NULL)
     return NULL;
 
-  last=str[strlen(str)-1];
+  /* a line starting with a NUL byte has string length 0: treat it as a
+     complete (empty) line rather than looking at the byte before the buffer */
+  last=(strlen(str) > 0) ? str[strlen(str)-1] : '\n';
 
   while (last != '\n') {
     *size += INPUT_SIZE;

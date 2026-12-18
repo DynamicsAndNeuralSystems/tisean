@@ -81,5 +81,9 @@
 
 /* Global stuff */
 #define VECTOR_TOO_LARGE_FOR_LENGTH 100
+#define NOT_ENOUGH_NEIGHBORS 101
+/* the data are rescaled to [0,1]: a neighborhood this many times the data
+   range holds every point, so growing it further cannot help */
+#define EPSILON_GIVE_UP 1000.0
 
 #endif

@@ -200,10 +200,6 @@ int main(int argc,char **argv)
   
   scan_options(argc,argv);
 
-  if ((2*STEP+causal) >= ((long)LENGTH-(long)(embed*DELAY)-(long)MINN)) {
-    fprintf(stderr,"steps to forecast (-s) too large. Exiting!\n");
-    exit(ZEROTH__STEP_TOO_LARGE);
-  }
   if (!causalset)
     causal=STEP;
 
@@ -236,6 +232,11 @@ int main(int argc,char **argv)
     series=(double**)get_multi_series(infile,&LENGTH,exclude,&dim,COLUMNS,
 				      dimset,verbosity);
 
+  /* after reading the data: before it, LENGTH is the -l value or ULONG_MAX */
+  if ((long)(2*STEP+causal) >= ((long)LENGTH-(long)(embed*DELAY)-(long)MINN)) {
+    fprintf(stderr,"steps to forecast (-s) too large for this series. Exiting!\n");
+    exit(ZEROTH__STEP_TOO_LARGE);
+  }
   check_alloc(abstand=(double*)malloc(sizeof(double)*LENGTH));
   check_alloc(hser=(double**)malloc(sizeof(double*)*dim));
   check_alloc(av=(double*)malloc(sizeof(double)*dim));
@@ -283,6 +284,12 @@ int main(int argc,char **argv)
   while (!alldone) {
     alldone=1;
     epsilon*=EPSF;
+    if (epsilon > EPSILON_GIVE_UP) {
+	fprintf(stderr,"Found fewer than %u neighbors (-k) even in a "
+		"neighborhood larger than the whole data set: the series is "
+		"too short. Exiting\n",(unsigned int)MINN);
+	exit(NOT_ENOUGH_NEIGHBORS);
+    }
     make_multi_box(series,box,list,LENGTH-(long)STEP,NMAX,(unsigned int)dim,
 		   (unsigned int)embed,(unsigned int)DELAY,epsilon);
     for (i=(embed-1)*DELAY;i<clength;i++)

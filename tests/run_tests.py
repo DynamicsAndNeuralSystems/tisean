@@ -100,6 +100,23 @@ CASES = {
     # every C program: a last line without a newline made the input routine loop
     # until it ran out of memory
     "no_final_newline": (["delay -M1 -m2 -V0 no_newline.dat"], 0, 60, RTOL),
+    # boxcount and lyap_r read past the end of the data on a series shorter than
+    # the embedding (seen with AddressSanitizer on a 3-point file)
+    "boxcount_too_short": (["boxcount -V0 -o three.box three.dat"], 100, 60, RTOL),
+    "lyap_r_too_short": (["lyap_r -V0 -o three.lyap three.dat"], 100, 60, RTOL),
+    # every C program: a line starting with a NUL byte made the input routine
+    # read the byte before its buffer (seen with AddressSanitizer)
+    "nul_line": (["delay -M1 -m2 -V0 nul_line.dat"], 0, 60, RTOL),
+    # options taking three numbers (arima-model -P): given after a space, the
+    # value was checked from its third character, so "-P 1,0,1" was rejected
+    "arima_option_space": (["arima-model -P1,0,1 -l100 -V0 henon.dat",
+                            "arima-model -P 1,0,1 -l100 -V0 henon.dat"], 0, 60, 1e-4),
+    # lzo-run, lfo-run, lzo-test: on a series with fewer points than the number of
+    # neighbors (-k), the neighborhood grew for ever; lzo-test's length check
+    # ran before the data were read
+    "lzo_run_too_short": (["lzo-run -V0 three.dat"], 101, 60, RTOL),
+    "lfo_run_too_short": (["lfo-run -V0 three.dat"], 101, 60, RTOL),
+    "lzo_test_too_short": (["lzo-test -V0 three.dat"], 71, 60, RTOL),
     # upo: the fixed point and the period-2 orbit of the Henon map (a = 1.4, b = 0.3),
     # which are 0.6314 and (0.9758, -0.4758).  The kernel fit puts them at 0.6338
     # and (0.9819, -0.4915) at these bandwidths.
