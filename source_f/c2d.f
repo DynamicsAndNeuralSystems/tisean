@@ -84,7 +84,7 @@ c usage message
       call popt("a","average using -#,...,+# [1]")
       call pout("file_d")
       call pall()
-      stop
+      call usagestop()
       end
 
 

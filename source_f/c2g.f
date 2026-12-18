@@ -123,7 +123,7 @@ c usage message
      .   "[-o outfile -V# -h] file")
       call pout("file_g")
       call pall()
-      stop
+      call usagestop()
       end
 
 

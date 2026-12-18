@@ -55,6 +55,7 @@ c===========================================================================
       common /args/ nargs, largs
       character*(*) string
 
+      call argcheck()
       iv=0
       do 10 i=1,iargc()
          if(largs(i).eq.1) iv=iv+1
@@ -62,6 +63,28 @@ c===========================================================================
       string="-"
       return
  1    call getarg(i,string)
+      end
+
+      subroutine argcheck()
+c an argument left after all options are read that starts with a minus is
+c an option the program does not know; it used to be ignored, so a mistyped
+c option silently ran with the default. "-" alone is standard input.
+c Every program reads its options before its file names.
+      parameter(margs=1000)
+      dimension largs(margs)
+      common /args/ nargs, largs
+      character*72 string
+
+      do 10 i=1,min(margs,iargc())
+         if(largs(i).ne.1) goto 10
+         call getarg(i,string)
+         if(string(1:1).eq."-".and.string(2:2).ne." ") then
+            write(istderr(),'(a,a,a)') "Unknown option ",
+     .         string(1:index(string," ")-1),
+     .         " (-h lists the options). Exiting"
+            call exit(27)
+         endif
+ 10      continue
       end
 
       function imust(c)

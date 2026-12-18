@@ -90,7 +90,7 @@ c usage message
       call ptext("          1 = input/output" )
       call ptext("          2 = state of clustering")
       call ptext("          8 = temperature / cost at cooling")
-      stop
+      call usagestop()
       end
 
       subroutine clustering(np,d,npmax,ncl,nfix,ifix,iu,iverb,iflag)

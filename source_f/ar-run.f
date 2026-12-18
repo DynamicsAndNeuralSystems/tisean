@@ -94,6 +94,6 @@ c usage message
       call popt("x","number of transients discarded (10000)")
       call pout("ar.dat")
       call pall()
-      stop
+      call usagestop()
       end
 

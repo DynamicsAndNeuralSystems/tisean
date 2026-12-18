@@ -27,8 +27,24 @@ c===========================================================================
       character*72 progname
       character*(*) text
 
+      common /helpcom/ ihelp
+      ihelp=0
       call getarg(0,progname)
       call argdel(0)
+c --version: print the version and stop; --help: same as -h.
+c Neither reads any input. Keep the version in step with scan_help.c.
+      do 10 i=1,iargc()
+         call getarg(i,progname)
+         if(progname.eq."--version") then
+            write(istdout(),'(a)') "TISEAN 3.0.1"
+            stop
+         endif
+         if(progname.eq."--help") then
+            ihelp=1
+            call usage()
+         endif
+ 10   continue
+      call getarg(0,progname)
       iverb=igetv(iverb)
       if(iv_io(iverb).eq.1) then
          write(istderr(),'()')  
@@ -39,7 +55,19 @@ c===========================================================================
          write(istderr(),'(a,a,a)') 
      .      progname(1:index(progname," ")-1), ": ", text
       endif
-      if(lopt("h",1).eq.1) call usage()
+      if(lopt("h",1).eq.1) then
+         ihelp=1
+         call usage()
+      endif
+      end
+
+      subroutine usagestop()
+c end of a usage message: status 0 when it was asked for with -h or
+c --help, 28 when it is shown because the command line is wrong (a
+c required option missing); it used to be 0 either way
+      common /helpcom/ ihelp
+      if(ihelp.eq.1) stop
+      call exit(28)
       end
 
       subroutine whatineed(text)

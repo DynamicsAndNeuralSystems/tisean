@@ -89,7 +89,7 @@ c usage message
       call popt("c","column to be read (1 or file,#)")
       call pout("file_lc,  file_lcc (etc.)")
       call pall()
-      stop
+      call usagestop()
       end
 
       subroutine nrlazy(nmax,y,yc,m,eps)

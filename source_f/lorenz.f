@@ -43,6 +43,8 @@ c      ilyap=lopt('L',1)
 
       isout=igetout(fout,iverb)
 
+c reads no data file, so nthstring does not check for unknown options
+      call argcheck()
       if(isout.eq.1) fout="lorenz.dat"
       call outfile(fout,iunit,iverb)
 
@@ -304,7 +306,7 @@ c usage message
 c      call popt("L","if present: compute Lyapunov exponents")
       call pout("lorenz.dat")
       call pall()
-      stop
+      call usagestop()
       end
 
 

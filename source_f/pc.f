@@ -77,7 +77,7 @@ c usage message
       call popt("c","column to be read (1 or file,#)")
       call pout("file_pc")
       call pall()
-      stop
+      call usagestop()
       end
 
       subroutine svd_vectors(nmax,m,id,x,c,z,d)

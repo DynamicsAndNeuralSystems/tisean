@@ -116,7 +116,8 @@ c open file for read on iunit=ifile(), or iunit=istdin() if "-"
       return
  999  write(istderr(),'(a,a)') "Cannot open input file ",
      .   file(1:index(file," ")-1)
-      stop
+c this used to stop with status 0, so a script took the run as a success
+      call exit(26)
       end
 
       subroutine outfile(file,iunit,iverb)

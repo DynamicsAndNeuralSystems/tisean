@@ -74,7 +74,7 @@ c usage message
       call popt("c","column to be read (1 or file,#)")
       call pout("file_sco")
       call pall()
-      stop
+      call usagestop()
       end
 
 

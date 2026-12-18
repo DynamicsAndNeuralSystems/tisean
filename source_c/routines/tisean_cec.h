@@ -43,6 +43,8 @@
 #define VARIANCE_VAR_EQ_ZERO 23
 #define EIG2_TOO_MANY_ITERATIONS 24
 #define CHECK_OPTION_NOT_THREE 25
+#define SEARCH_DATAFILE_CANNOT_OPEN 26
+#define CHECK_OPTION_UNKNOWN 27
 
 /* These are the codes for the main routines */
 #define LYAP_SPEC_NOT_ENOUGH_NEIGHBORS 50

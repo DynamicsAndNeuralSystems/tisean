@@ -64,6 +64,7 @@ extern unsigned long find_neighbors(double *,long **,long *,double *,
 				    unsigned int,double,unsigned long *);
 extern char* search_datafile(int, char**,unsigned int*,unsigned int);
 extern char* check_option(char**,int,int,int);
+extern void check_unknown_options(int,char**);
 extern void  solvele(double**,double *,unsigned int);
 extern void test_outfile(char*);
 extern double** invert_matrix(double**,unsigned int);

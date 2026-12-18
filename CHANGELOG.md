@@ -32,6 +32,33 @@ The changes come from three sources, credited in each entry:
   Output: unchanged.
   *(here; fixed by Marty Kube)*
 
+### All programs (routines/check_option.c, source_f/arguments.f)
+
+- **Behavior change: an option the program does not know is an error.**
+  The program names the option and exits with status 27 (new code `CHECK_OPTION_UNKNOWN`).
+  In 3.0.1 an unknown option was ignored, so a mistyped option, or one that belongs to another program, silently ran with the default.
+  Output: unchanged for every command line that only uses the program's own options. A data file whose name starts with a minus has to be given as `./-name`; `-` alone is still standard input.
+
+### All Fortran programs (source_f/readfile.f)
+
+- **A data file that cannot be opened exits with status 26**, as in the C programs.
+  The Fortran programs printed "Cannot open input file" and stopped with status 0, so a script took the run as a success.
+  Output: unchanged.
+
+### All Fortran programs (source_f/help.f)
+
+- **A command line missing a required option exits with status 28.**
+  The program prints its usage, as before, but `henon` without `-l`, or `upo` without `-m`, stopped with status 0, like `-h`.
+  `-h` and `--help` still exit with status 0.
+  Output: unchanged.
+
+### All C programs (routines/search_datafile.c)
+
+- **Behavior change: a data file that cannot be opened is an error.**
+  The program prints the reason and exits with status 26 (new code `SEARCH_DATAFILE_CANNOT_OPEN`).
+  In 3.0.1 it printed "File ... not found!", went on to the other arguments, and if none could be opened read standard input, so a misspelled file name made an interactive run sit waiting for typed data, and a script read whatever was on its standard input.
+  Output: unchanged when every data file named can be opened. A command line with an extra argument that is not a file now fails instead of ignoring it.
+
 ### boxcount
 
 - **Fixed reading past the end of the data** on a series shorter than the largest embedding (e.g. a 3-point file, seen with AddressSanitizer).
@@ -205,8 +232,23 @@ The changes come from three sources, credited in each entry:
   Output: unchanged.
   *(authors)*
 
+### New: the tisean command
+
+- **`tisean <program> [options]`** runs any program by name, looking next to itself first, so TISEAN can live in a directory of its own with only `tisean` on PATH, or a symbolic link to it.
+  `--list` lists the programs. `--format tsv|json` converts what a program writes to standard output, and `--convert` converts output files written earlier; the program's exit status is passed on.
+  A POSIX shell script (`sh` and `awk`), installed by `make install`.
+  Output of the programs themselves: unchanged.
+
+### All programs: --help and --version
+
+- **New `--version`**: prints the version and exits with status 0, without reading any input.
+  **New `--help`**: the same as `-h`.
+  Both work in every C and Fortran program (routines/scan_help.c, help.f).
+  Output: unchanged otherwise.
+
 ### Build, tests and documentation
 
+- New `docker/tisean-2007/Dockerfile`: the original 3.0.1 release built with gcc 4.1 and g77 3.4 (Debian etch, 2007), for reproducing results computed with the original. A historical artifact, not for everyday use.
 - `make` now rebuilds the C programs when a file in `source_c/routines/` changes; before, the library was built once and an edit to a routine or header was silently left out until `make clean`.
   *(here; fixed by Marty Kube)*
 - `configure` finds C compilers again: its test program declared `main` without a return type, which clang 16+ and GCC 14+ reject, so no C programs were built.
