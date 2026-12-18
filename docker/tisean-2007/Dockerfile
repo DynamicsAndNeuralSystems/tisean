@@ -6,8 +6,7 @@
 # old output with this repository's fixed programs. It keeps every bug of
 # 3.0.1, including the crashes and hangs fixed since (CHANGELOG.md).
 #
-# NOT TO BE USED FOR NAVIGATION. Do not rely on it for anything that matters, do not feed
-# it data you did not make yourself, and do not give it network access.
+# Do not rely on it for anything that matters, do not feed it data you did not make yourself, and do not give it network access.
 # For real work, build this repository from source (README.md).
 #
 #   docker build -t tisean:3.0.1-2007 docker/tisean-2007
@@ -52,7 +51,7 @@ RUN cd /src && tar xzf TISEAN_3.0.1.tar.gz && cd Tisean_3.0.1 \
 
 FROM scratch
 LABEL org.opencontainers.image.title="TISEAN 3.0.1 (2007 build)" \
-      org.opencontainers.image.description="Historical artifact: TISEAN 3.0.1 built with gcc 4.1 and g77 3.4 (Debian etch). Not to be used for navigation." \
+      org.opencontainers.image.description="Historical artifact: TISEAN 3.0.1 built with gcc 4.1 and g77 3.4 (Debian etch)." \
       org.opencontainers.image.licenses="GPL-2.0-or-later"
 COPY --from=build /opt/tisean/bin/ /bin/
 COPY --from=build /opt/tisean/share/ /share/tisean/
