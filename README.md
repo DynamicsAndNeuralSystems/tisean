@@ -23,7 +23,7 @@ In brief:
 - **Build**: `./configure && make` works with current compilers (clang, GCC 14, gfortran), and all 80 programs build.
 
 Of the programs hctsa uses, those whose output can differ from 3.0.1 are `c1`, `c2g`, `c2t`, `false_nearest` and `lyap_r`; of the others, `delay` (with `-o`), `lyap_k` (with `-M1`), `lzo-run`, `mem_spec`, `polynom` and `randomize_*` (see the changelog for when).
-To reproduce published results computed with the original, build the `upstream-3.0.1` tag.
+To reproduce published results computed with the original, build the `upstream-3.0.1` tag, or use the 2007 build below.
 
 ## Scope
 
@@ -35,6 +35,7 @@ Bug reports and fixes for any program are welcome.
 ## Installing
 
 You need a C compiler, a Fortran compiler (gfortran) and `make`.
+On Debian and Ubuntu, `sudo apt install build-essential gfortran` provides all three (with `build-essential` alone, only the C programs build).
 On macOS, `brew install gcc` provides gfortran.
 
 ```sh
@@ -44,6 +45,25 @@ make install
 ```
 
 Windows is not supported directly; use WSL.
+
+## The 2007 build (a historical artifact)
+
+[docker/tisean-2007/Dockerfile](docker/tisean-2007/Dockerfile) builds the original TISEAN 3.0.1 release, unmodified, with the compilers of its day: gcc 4.1 and g77 3.4 from Debian 4.0 "etch" (2007).
+It is for reproducing results computed with the original and for comparing them with this repository's programs.
+It keeps every bug of 3.0.1, including the crashes and hangs fixed here.
+
+**Not to be used for navigation.** It is old software built on a long-unsupported system: don't rely on it for anything that matters, don't give it data you didn't make yourself, and don't give it network access.
+For real work, build from source as above; there is no container for that, as none is needed.
+
+```sh
+docker build -t tisean:3.0.1-2007 docker/tisean-2007
+docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0.1-2007 d2 -M1,4 data.dat
+```
+
+The release is fetched from the TISEAN website and checked against its SHA-256; it holds the same files as the `upstream-3.0.1` tag.
+The image holds only the 80 statically linked programs, the release tarball and its license: no shell and no 2007 system.
+The recipe depends on downloads that may disappear (the release, `debian/eol:etch`, archive.debian.org), so continuous integration keeps the result: each new version of the recipe that builds is attached, once, to a release named `tisean-3.0.1-2007-…`, and when the recipe no longer builds the latest such release is checked instead. `docker load < tisean-3.0.1-2007.image.tar.gz` and it runs as above.
+Output files are written to the current directory.
 
 ## Testing
 
