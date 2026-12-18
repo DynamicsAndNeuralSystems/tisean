@@ -503,7 +503,9 @@ int main(int argc,char **argv)
       if (verbosity&VER_USR1)
 	fprintf(stderr,"Opened %s for writing\n",outstat);
       fprintf(fstat,"Center points treated so far= %ld\n",n);
-      fprintf(fstat,"Maximal epsilon in the moment= %e\n",epsm[imin]);
+      /* imin is HOWOFTEN once every length scale is done */
+      fprintf(fstat,"Maximal epsilon in the moment= %e\n",
+	      epsm[(imin <= howoften1) ? imin : howoften1]);
       fclose(fstat);
       fout=fopen(outc1,"w");
       if (verbosity&VER_USR1)
