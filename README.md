@@ -1,111 +1,103 @@
-# TISEAN, maintained
+# TISEAN
 
-[TISEAN](https://www.pks.mpg.de/tisean/) is a package of programs for nonlinear time-series analysis by Rainer Hegger, Holger Kantz and Thomas Schreiber.
-Its last release, 3.0.1, dates from 2007.
-This repository is TISEAN 3.0.1 with bug fixes and build fixes, maintained by the [Dynamics and Neural Systems group](https://github.com/DynamicsAndNeuralSystems) at the University of Sydney.
-It includes the authors' own fixes from 2007–2015, which were prepared for a TISEAN 3.0.2 that was never released, and further fixes developed for [hctsa](https://github.com/benfulcher/hctsa), which runs eleven of the TISEAN programs on large numbers of time series.
+TISEAN is a package of about 80 programs for nonlinear time-series analysis: embedding, correlation dimension, Lyapunov exponents, nonlinear prediction and noise reduction, surrogate data, and more.
+It was written by Rainer Hegger, Holger Kantz and Thomas Schreiber, and is described in R. Hegger, H. Kantz and T. Schreiber, *Practical implementation of nonlinear time series methods: The TISEAN package*, Chaos **9**, 413 (1999), [doi:10.1063/1.166424](https://doi.org/10.1063/1.166424).
+The original release is on the [TISEAN website](https://www.pks.mpg.de/tisean/).
 
+This repository develops TISEAN 3.0.1, the authors' last release (2007): bugs fixed, hardened against bad input, a `--help`/`--version` on every program, a `tisean` command with TSV and JSON output, and tests that run on Linux and macOS on every change.
+The original 3.0.1 is kept too, built with the compilers of 2007, for reproducing old results.
 This is not an official TISEAN release.
-The original is available from the [TISEAN website](https://www.pks.mpg.de/tisean/).
 
-## What is different from 3.0.1
+## Quick start
 
-The first commit is the 3.0.1 tarball exactly as released, tagged `upstream-3.0.1`, and every later change is a separate commit.
-`git diff upstream-3.0.1` shows everything that differs.
-The authors' unreleased changes are merged with their original commits (Rainer Hegger's, with fixes from Piotr Held), and tagged `authors-2015`.
-[CHANGELOG.md](CHANGELOG.md) lists the changes by program, and says for each whether it changes the program's output.
-
-In brief:
-
-- **Crashes and hangs**: `false_nearest` no longer segfaults when the embedding is too long for the data, `c1` no longer hangs for some data lengths, `lyap_r` no longer loops for ever on quantized data, `polynom -L` and `randomize_*` no longer crash, and `fsle`, `lyap_k` and `mem_spec` no longer read past the end of the data.
-- **Results**: `false_nearest` now uses the delay `-d` for a scalar series (3.0.1 ignored it), `c1` no longer biases dimension estimates low, `c2g` no longer integrates a stale point or overflows, and `false_nearest`, `lyap_r` and `c1` treat tied distances and repeated points independently of rounding and search order.
-  `delay -o` now embeds multivariate data correctly, and `mem_spec` normalizes its file and standard output the same way.
-- **Build**: `./configure && make` works with current compilers (clang, GCC 14, gfortran), and all 80 programs build.
-
-Of the programs hctsa uses, those whose output can differ from 3.0.1 are `c1`, `c2g`, `c2t`, `false_nearest` and `lyap_r`; of the others, `delay` (with `-o`), `lyap_k` (with `-M1`), `lzo-run`, `mem_spec`, `polynom` and `randomize_*` (see the changelog for when).
-To reproduce published results computed with the original, build the `upstream-3.0.1` tag, or use the 2007 build below.
-
-## Scope
-
-All 80 programs build, but only those used by hctsa are tested and actively maintained:
-`boxcount`, `c1`, `c2d`, `c2g`, `c2t`, `d2`, `false_nearest`, `lyap_r`, `lyap_spec`, `nrlazy` and `nstat_z`.
-The others have the authors' fixes and those listed in the changelog, but are otherwise as released in 3.0.1.
-Bug reports and fixes for any program are welcome.
-
-## Installing
-
-You need a C compiler, a Fortran compiler (gfortran) and `make`.
-On Debian and Ubuntu, `sudo apt install build-essential gfortran` provides all three (with `build-essential` alone, only the C programs build).
-On macOS, `brew install gcc` provides gfortran.
+You need a C compiler, a Fortran compiler and `make`:
 
 ```sh
-./configure --prefix=$HOME/.local   # programs go in $HOME/.local/bin
+sudo apt install build-essential gfortran     # Debian, Ubuntu; on macOS: brew install gcc
+```
+
+Build and install (here into `~/.local/bin`):
+
+```sh
+./configure --prefix=$HOME/.local
 make
 make install
 ```
 
-Windows is not supported directly; use WSL.
+Try it on the Hénon map:
+
+```sh
+henon -l1000 -V0 -o henon.dat              # 1000 points of the Hénon map
+d2 -d1 -M1,4 -t10 -V0 henon.dat            # correlation dimension: writes henon.dat.d2, .c2, .h2
+tisean --format tsv mutual -V0 henon.dat   # mutual information, as a table
+```
+
+Windows: use WSL.
+
+## Using TISEAN
+
+Each program does one job and is run from the command line.
+`tisean --list` lists them; `<program> -h` (or `--help`) shows its options, and `--version` prints the version.
+The full manual is in [docs/](docs/) (open `index.html`) and on the [TISEAN website](https://www.pks.mpg.de/tisean/Tisean_3.0.1/index.html).
+
+Programs read a data file named on the command line (or standard input) and write to standard output or to files named after the input (`henon.dat.d2`).
+`-V0` turns off the progress messages.
+A program that cannot do what was asked exits with a nonzero status and a message, for instance when the series is too short for the embedding or a data file cannot be opened.
 
 ### The `tisean` command
 
-`make install` also installs `tisean`, which runs any program by name: `tisean d2 -M1,4 data.dat` is the same as `d2 -M1,4 data.dat`.
-It looks for the programs next to itself first, so you can install TISEAN in a directory of its own and put only `tisean` on your PATH; generic names such as `delay`, `rms` or `events` then don't collide with other software.
-`tisean --list` lists the programs, and every program also takes `--help` and `--version`.
+`tisean d2 -M1,4 data.dat` is the same as `d2 -M1,4 data.dat`.
+`tisean` looks for the programs next to itself first, so you can install TISEAN in a directory of its own and put only `tisean` on your PATH; generic names such as `delay`, `rms` or `events` then don't collide with other software.
 
-`--format tsv` or `--format json` converts what a program writes to standard output:
+`--format tsv` or `--format json` converts what a program writes to standard output, and `--convert` converts output files written earlier:
 
 ```sh
 tisean --format json mutual -V0 data.dat > mutual.json
-tisean --format tsv --convert data.dat.d2     # an output file written earlier
+tisean --format tsv --convert data.dat.d2
 ```
 
 TSV has a header row (`block`, `c1`, `c2`, ...) and one row per data line; blank lines in the output, which separate blocks such as embedding dimensions, become the block number.
 JSON records the program, version, arguments and exit status, and per block the comment lines and the rows; nan and inf become `null`.
-The default output is unchanged. The conversion needs only `sh` and `awk`.
+The programs' own output is unchanged. The conversion needs only `sh` and `awk`.
 
-## The 2007 build (a historical artifact)
-
-[docker/tisean-2007/Dockerfile](docker/tisean-2007/Dockerfile) builds the original TISEAN 3.0.1 release, unmodified, with the compilers of its day: gcc 4.1 and g77 3.4 from Debian 4.0 "etch" (2007).
-It is for reproducing results computed with the original and for comparing them with this repository's programs.
-It keeps every bug of 3.0.1, including the crashes and hangs fixed here.
-
-**Not to be used for navigation.** It is old software built on a long-unsupported system: don't rely on it for anything that matters, don't give it data you didn't make yourself, and don't give it network access.
-For real work, build from source as above; there is no container for that, as none is needed.
+## Checking your installation
 
 ```sh
-docker build -t tisean:3.0.1-2007 docker/tisean-2007
-docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0.1-2007 d2 -M1,4 data.dat
+python3 tests/run_tests.py                         # after make: the programs in source_c/ and source_f/
+python3 tests/run_tests.py --bindir ~/.local/bin   # or the installed programs
 ```
 
-The release is fetched from the TISEAN website and checked against its SHA-256; it holds the same files as the `upstream-3.0.1` tag.
-The image holds only the 80 statically linked programs, the release tarball and its license: no shell and no 2007 system.
-The recipe depends on downloads that may disappear (the release, `debian/eol:etch`, archive.debian.org), so continuous integration keeps the result: each new version of the recipe that builds is attached, once, to a release named `tisean-3.0.1-2007-…`, and when the recipe no longer builds the latest such release is checked instead. `docker load < tisean-3.0.1-2007.image.tar.gz` and it runs as above.
-Output files are written to the current directory.
+The tests run programs on known data and compare their output with reference output in `tests/expected/`, to a relative tolerance of 1e-6 (1e-5 for the single-precision `c1`).
+They cover the programs used by [hctsa](https://github.com/benfulcher/hctsa) (`boxcount`, `c1`, `c2d`, `c2g`, `c2t`, `d2`, `false_nearest`, `lyap_r`, `lyap_spec`, `nrlazy`, `nstat_z`) with hctsa's command lines, every bug fixed here, `--version` and the `tisean` command.
+Continuous integration runs them on every change with GCC, clang, FORTRAN 77 (f2c) and AddressSanitizer.
+Bug reports and fixes for any program are welcome.
 
-## Testing
+## The original 3.0.1, and reproducing old results
 
-```sh
-python3 tests/run_tests.py                       # after make, using the programs in source_c/ and source_f/
-python3 tests/run_tests.py --bindir ~/.local/bin # or the installed programs
-```
+TISEAN 3.0.1 was released in March 2007. Some of the fixes here change results, so a published result computed with 3.0.1 may not be reproduced exactly by the current programs.
+[CHANGELOG.md](CHANGELOG.md) lists the changes by program and says for each whether it changes the output; the git history has every change since the original.
 
-The tests run the programs hctsa uses with hctsa's command lines, and other programs on the bugs fixed in them, and compare the output with reference output in `tests/expected/` to a relative tolerance of 1e-6 (1e-5 for the single-precision c1).
-Of the 32 cases that test results and fixes, 22 fail on TISEAN 3.0.1 (checked with the 2007 build, `docker/tisean-2007`); the `fsle` and `nul_line` cases catch their out-of-range reads only in a build with AddressSanitizer, as in continuous integration.
-Four more cases test `--version` and the `tisean` command, which 3.0.1 does not have.
+- **The original source.** The first commit is the 3.0.1 tarball exactly as released, tagged `upstream-3.0.1`; `git diff upstream-3.0.1` shows everything that differs.
+  The authors' own later fixes (2007–2015, by Rainer Hegger, with fixes from Piotr Held), prepared for a 3.0.2 that was never released, are merged with their original commits and tagged `authors-2015`.
+  Many of the fixes since were developed for [hctsa](https://github.com/benfulcher/hctsa), which runs eleven TISEAN programs on large numbers of time series.
+- **The 2007 build.** [docker/tisean-2007/Dockerfile](docker/tisean-2007/Dockerfile) builds the original 3.0.1, unmodified, with the compilers of its day: gcc 4.1 and g77 3.4 on Debian 4.0 "etch".
+  The image holds only the 80 statically linked programs, the release tarball and its license; [ARCHIVE.md](docker/tisean-2007/ARCHIVE.md) is its archive record.
 
-## Documentation
+  ```sh
+  docker build -t tisean:3.0.1-2007 docker/tisean-2007
+  docker run --rm --network none -u "$(id -u):$(id -g)" -v "$PWD":/work tisean:3.0.1-2007 d2 -M1,4 data.dat
+  ```
 
-The original HTML documentation is in [docs/](docs/) (open `index.html`), and also on the [TISEAN website](https://www.pks.mpg.de/tisean/Tisean_3.0.1/index.html).
-Options added here are listed by each program's `-h`.
+  **Not to be used for navigation.** It keeps every bug of 3.0.1, including the crashes and hangs fixed here, and runs a long-unsupported system: use it to compare with old results, on data you made yourself, with the network off.
+  Its recipe downloads files that may disappear, so each version of the recipe that builds is also attached to a release named `tisean-3.0.1-2007-…`; `docker load < tisean-3.0.1-2007.image.tar.gz` and it runs as above.
 
 ## Citing
 
-If you use TISEAN, please cite:
+If you use TISEAN, please cite R. Hegger, H. Kantz and T. Schreiber, Chaos **9**, 413 (1999), [doi:10.1063/1.166424](https://doi.org/10.1063/1.166424), and, for the surrogate data programs, T. Schreiber and A. Schmitz, *Surrogate time series*, Physica D **142**, 346 (2000), [doi:10.1016/S0167-2789(00)00043-9](https://doi.org/10.1016/S0167-2789(00)00043-9).
 
-R. Hegger, H. Kantz and T. Schreiber, *Practical implementation of nonlinear time series methods: The TISEAN package*, Chaos **9**, 413 (1999).
-[doi:10.1063/1.166424](https://doi.org/10.1063/1.166424)
+## Maintenance
 
-and, for the surrogate data programs, T. Schreiber and A. Schmitz, *Surrogate time series*, Physica D **142**, 346 (2000).
+Maintained by the [Dynamics and Neural Systems group](https://github.com/DynamicsAndNeuralSystems) at the University of Sydney.
 
 ## License
 
