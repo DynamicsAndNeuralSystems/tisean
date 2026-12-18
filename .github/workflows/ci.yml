@@ -98,3 +98,8 @@ jobs:
           else
             python3 tests/run_tests.py --bindir "$RUNNER_TEMP/tisean/bin"
           fi
+
+      - name: Worked example
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+        run: sh worked-example/run.sh "$RUNNER_TEMP/tisean/bin"
