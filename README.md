@@ -171,7 +171,7 @@ x86-64 is documented instruction by instruction in public Intel and AMD manuals,
 These programs are a small target: statically linked, so there is no operating system to emulate, only ordinary floating-point arithmetic and a dozen Linux system calls (open, read, write, allocate memory, read the clock, exit).
 Beyond that, the source code in the tarball is C and FORTRAN 77, which will still be compilable long after any particular binary stops running.
 FORTRAN 77 is in good company there: much of the world's numerical code still runs on it, out of sight.
-The reference [BLAS](https://netlib.org/blas/), the linear algebra under MATLAB, NumPy, R and Julia, is FORTRAN 77.
+The [BLAS](https://netlib.org/blas/), the linear algebra interface under MATLAB, NumPy, R and Julia, was defined in FORTRAN 77, and its reference implementation still is; LAPACK, built on it, is Fortran too.
 Flight dynamics systems lean on FORTRAN 77 and BLAS under the hood too: JPL's [SPICE toolkit](https://naif.jpl.nasa.gov/naif/), which computes spacecraft and planet geometry for NASA missions, is FORTRAN 77 at heart, and its C version was made by [translating it with f2c](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/cspice.html), the same tool as the FORTRAN 77 build of the current version here.
 As long as spacecraft depend on it, FORTRAN 77 compilers aren't going anywhere, and TISEAN rides along.
 
