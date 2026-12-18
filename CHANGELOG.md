@@ -24,6 +24,12 @@ The changes come from three sources, credited in each entry:
   Such a line is now read as an empty line.
   Output: unchanged for files without NUL bytes.
 
+### arima-model (routines/check_option.c)
+
+- **Fixed `-P` given with a space** (`-P 1,0,1`): the value was checked from its third character, so a valid order was rejected with "Has to be unsigned,unsigned,unsigned" (exit 25), and a value shorter than two characters was read past its end.
+  `-P1,0,1` always worked. The fix is in the shared option parser, for any option taking three numbers; arima-model's `-P` is the only one.
+  Output: unchanged.
+
 ### boxcount
 
 - **Fixed reading past the end of the data** on a series shorter than the largest embedding (e.g. a 3-point file, seen with AddressSanitizer).

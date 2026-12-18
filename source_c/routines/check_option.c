@@ -208,7 +208,7 @@ char* check_option(char **in,int n,int which,int type)
 		case 'd': check_integer(in[i],which);break;
 		case 'f': check_float(in[i],which);break;
 		case '2': check_two(in[i],which);break;
-   	        case '3': check_three(in[i]+2,which);break;
+		case '3': check_three(in[i],which);break;
 		case 'o': ok=check_optional(in[i],which);break;
 		}
 		if (ok) {
