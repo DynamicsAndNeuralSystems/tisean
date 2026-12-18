@@ -47,7 +47,17 @@ The full manual is in [docs/](docs/) (open `index.html`) and on the [TISEAN webs
 
 Programs read a data file named on the command line (or standard input) and write to standard output or to files named after the input (`henon.dat.d2`).
 `-V0` turns off the progress messages.
-A program that cannot do what was asked exits with a nonzero status and a message, for instance when the series is too short for the embedding or a data file cannot be opened.
+A program that cannot do what was asked exits with a nonzero status and a message on standard error, so a script or an agent can rely on the status:
+
+| Status | Meaning |
+|---|---|
+| 0 | done (also for `-h`, `--help` and `--version`) |
+| 26 | a data file cannot be opened |
+| 27 | an option the program does not know |
+| 28 | a required option is missing (the usage follows) |
+| other | the program's own checks, for instance a series too short for the embedding |
+
+Most programs write their results to files named after the input (`data.dat.d2`), replacing any from an earlier run; `-o` names the output instead.
 
 ### The `tisean` command
 
