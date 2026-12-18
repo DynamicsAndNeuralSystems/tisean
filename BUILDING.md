@@ -98,5 +98,5 @@ The programs do not free their memory before exiting, so leaks are not errors: `
 
 ## The original 3.0.1
 
-The README section [The original 3.0.1](README.md#the-original-301-and-reproducing-old-results) has the 2007 build, as ready-made programs and as a Docker image, and how to rebuild it.
+The README section [The original 3.0.1](README.md#the-original-301) has the 2007 build, as ready-made programs and as a Docker image, and how to rebuild it.
 The file `INSTALL` is the authors' own note from the original release, kept as it was.
