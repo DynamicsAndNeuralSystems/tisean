@@ -31,7 +31,24 @@ This archive lets anyone run the old one and compare.
 
 ## Handle with care
 
-This is a museum piece, not a tool for daily use.
+```
+ +--------------------------------------------------------------------+
+ |                            WARNING                                 |
+ |                                                                    |
+ |   NOT TO BE USED FOR NAVIGATION.                                   |
+ |                                                                    |
+ |   This product is intended for historical reference only. Do not   |
+ |   use it to steer ships, land aircraft, dose patients, forecast    |
+ |   weather you intend to go out in, or settle arguments about       |
+ |   whether the stock market is chaotic. Results may be bugs from    |
+ |   2007 working exactly as designed.                                |
+ |                                                                    |
+ |   Press any key to acknowledge. (There is no shell. Pressing       |
+ |   keys will not help.)                                             |
+ +--------------------------------------------------------------------+
+```
+
+In plain words:
 
 - **Not to be used for navigation.** Don't rely on it for anything that matters.
 - It has known bugs: on some inputs it crashes, hangs or reads memory it
@@ -134,6 +151,25 @@ The programs are ordinary Linux programs for 64-bit Intel and AMD computers
 tar archives. Unpack it, find the layer with the `bin/` folder, and the
 programs inside run on any such Linux computer. And the source code is here
 too, for whoever wants to build it again with the tools of their own day.
+
+## Notes from the archivist
+
+- **On the compilers.** g77, the FORTRAN 77 compiler used here, was already
+  being retired from GCC when TISEAN 3.0.1 came out. Building TISEAN with it
+  in 2026 is a little like restoring a clock with tools from the clockmaker's
+  own workbench, if the workbench had to be fetched from a museum basement.
+- **On the operating system.** Debian 4.0 "etch" was named after the
+  Etch A Sketch in Toy Story. Its signing key for security updates expired in
+  2012, so it now does exactly one thing: build this.
+- **On the box.** The finished image has no shell, no network tools, and no
+  package manager. If you try to log in, nothing happens. This is the most
+  secure computer in the house, mainly because it can't do anything.
+- **On the bugs.** They are original. Please don't fix them here; they have
+  been fixed in the current version, and here they are part of the exhibit.
+  A program that hangs on a three-number file is doing what it did in 2007.
+- **On chaos.** If the programs tell you your data are chaotic, that is a
+  scientific finding. If they tell you your life is chaotic, that is not what
+  they measure.
 
 ## Rights
 
