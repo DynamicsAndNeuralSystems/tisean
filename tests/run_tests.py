@@ -100,6 +100,10 @@ CASES = {
     # upo: the fixed point and the period-2 orbit of the Henon map (a = 1.4, b = 0.3),
     # which are 0.6314 and (0.9758, -0.4758).  The kernel fit puts them at 0.6338
     # and (0.9819, -0.4915) at these bandwidths.
+    # boxcount and lyap_r read past the end of the data on a series shorter than
+    # the embedding (seen with AddressSanitizer on a 3-point file)
+    "boxcount_too_short": (["boxcount -V0 -o three.box three.dat"], 100, 60, RTOL),
+    "lyap_r_too_short": (["lyap_r -V0 -o three.lyap three.dat"], 100, 60, RTOL),
     "upo_henon": (["upo -m2 -v0.05 -p1 -n300 -V0 henon.dat",
                    "upo -m2 -v0.1 -p2 -n300 -V0 henon.dat"], 0, 60, 1e-4),
 }
