@@ -95,6 +95,12 @@ TISEAN 3.0.1 was released in March 2007. Some of the fixes here change results, 
   Its recipe downloads files that may disappear, so each version of the recipe that builds is also attached to a release named `tisean-3.0.1-2007-…`; `docker load < tisean-3.0.1-2007.image.tar.gz` and it runs as above.
   The programs are statically linked, so the same release also has them as a plain archive, `tisean-3.0.1-2007-bin.tar.gz`, that runs on any x86-64 Linux without Docker; ARCHIVE.md says how to use it decades from now.
 
+  **How long will the binaries last? A guess.** They need three things.
+  An x86-64 processor: the architecture dates from 2003 and still runs most desktops and servers.
+  A Linux kernel that keeps its old system calls: Linux treats breaking old programs as a bug, and static programs from the 1990s still run.
+  And one legacy kernel feature, the vsyscall page, which the 2007 C library uses to read the clock: current kernels emulate it by default (`vsyscall=xonly`), but a kernel built or booted with `vsyscall=none` will likely crash these programs, so boot it with `vsyscall=xonly` or use an emulator.
+  Our guess: they run natively into the 2040s, and under an x86-64 emulator for as long as anyone keeps one, which is probably longer than GitHub will be around; [Software Heritage](https://www.softwareheritage.org/) archives public GitHub repositories, and a copy of the release kept elsewhere doesn't hurt.
+
 ## Citing
 
 If you use TISEAN, please cite R. Hegger, H. Kantz and T. Schreiber, Chaos **9**, 413 (1999), [doi:10.1063/1.166424](https://doi.org/10.1063/1.166424), and, for the surrogate data programs, T. Schreiber and A. Schmitz, *Surrogate time series*, Physica D **142**, 346 (2000), [doi:10.1016/S0167-2789(00)00043-9](https://doi.org/10.1016/S0167-2789(00)00043-9).
