@@ -37,7 +37,7 @@ Try it on the Hénon map:
 
 Nothing is installed. To install it, and for macOS, other compilers and the FORTRAN 77 build, see [BUILDING.md](BUILDING.md). Windows: use WSL.
 
-**Not to be used for navigation.** Fixed and tested, but like every version of TISEAN it comes with no warranty (see the GPL).
+**No warranty.** Fixed and tested, but like every version of TISEAN it comes with no warranty (see the GPL).
 
 ## Using TISEAN
 
@@ -111,7 +111,7 @@ git clone https://github.com/DynamicsAndNeuralSystems/tisean.git && cd tisean
 docker build -t tisean:3.0.1-2007 docker/tisean-2007     # then run it as in 2
 ```
 
-**Not to be used for navigation.** It keeps every bug of 3.0.1, including the crashes and hangs fixed here, and runs a long-unsupported system: use it to compare with old results, on data you made yourself, with the network off.
+**Use it with care.** It keeps every bug of 3.0.1, including the crashes and hangs fixed here, and runs a long-unsupported system: use it to compare with old results, on data you made yourself, with the network off.
 
 **The original source.** The first commit is the 3.0.1 tarball exactly as released, tagged `upstream-3.0.1`; `git diff upstream-3.0.1` shows everything that differs.
 The authors' own later fixes (2007–2015, by Rainer Hegger, with fixes from Piotr Held), prepared for a 3.0.2 that was never released, are merged with their original commits and tagged `authors-2015`.
