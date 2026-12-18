@@ -35,6 +35,7 @@ do_install:
 	@test -d ${BINDIR} || mkdir -p ${BINDIR}
 	-@test -d ${BINDIR} -a -n "${FC}" && (cd source_f && $(MAKE) install)
 	-@test -d ${BINDIR} -a -n "${CC}" &&  (cd source_c && $(MAKE) install)
+	cp tisean ${BINDIR}/tisean && chmod 755 ${BINDIR}/tisean
 
 missing:
 	@rm -f missing.log
@@ -42,6 +43,7 @@ missing:
 	-if test -n "${CC}"; then (cd source_c && $(MAKE) $@); fi
 
 uninstall:
+	-rm -f ${BINDIR}/tisean
 	-if test -n "${FC}"; then (cd source_f && $(MAKE) $@); fi
 	-if test -n "${CC}"; then (cd source_c && $(MAKE) $@); fi
 

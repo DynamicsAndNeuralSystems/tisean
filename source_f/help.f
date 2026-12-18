@@ -29,6 +29,17 @@ c===========================================================================
 
       call getarg(0,progname)
       call argdel(0)
+c --version: print the version and stop; --help: same as -h.
+c Neither reads any input. Keep the version in step with scan_help.c.
+      do 10 i=1,iargc()
+         call getarg(i,progname)
+         if(progname.eq."--version") then
+            write(istdout(),'(a)') "TISEAN 3.0.1"
+            stop
+         endif
+         if(progname.eq."--help") call usage()
+ 10   continue
+      call getarg(0,progname)
       iverb=igetv(iverb)
       if(iv_io(iverb).eq.1) then
          write(istderr(),'()')  
