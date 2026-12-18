@@ -4,8 +4,11 @@ TISEAN is a package of about 80 programs for nonlinear time-series analysis: emb
 It was written by Rainer Hegger, Holger Kantz and Thomas Schreiber, and is described in R. Hegger, H. Kantz and T. Schreiber, *Practical implementation of nonlinear time series methods: The TISEAN package*, Chaos **9**, 413 (1999), [doi:10.1063/1.166424](https://doi.org/10.1063/1.166424).
 The original release is on the [TISEAN website](https://www.pks.mpg.de/tisean/).
 
-This repository develops TISEAN 3.0.1, the authors' last release (2007): bugs fixed, hardened against bad input, a `--help`/`--version` on every program, a `tisean` command with TSV and JSON output, and tests that run on Linux and macOS on every change.
-The original 3.0.1 is kept too, built with the compilers of 2007, for reproducing old results.
+This repository keeps TISEAN running, in two forms, both from TISEAN 3.0.1, the authors' last release (2007):
+
+- **A current version**, for new work: the same programs, fixed up to modern standards. It builds with today's compilers (GCC, clang, gfortran) on Linux and macOS, with bug fixes, hardening against bad input, a modern command line (`--help` and `--version` on every program, and one `tisean` command with TSV and JSON output), and tests on every change.
+- **The original, preserved**, for reproducing published results: 3.0.1 exactly as released, built with the compilers of 2007, as long-term binaries. They are statically linked programs for x86-64 Linux that need nothing installed, plus a Docker image, kept as releases of this repository in case the 2007 tools disappear. See [the original 3.0.1](#the-original-301-and-reproducing-old-results).
+
 This is not an official TISEAN release.
 
 ## Quick start
