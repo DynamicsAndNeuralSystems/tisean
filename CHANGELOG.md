@@ -179,6 +179,7 @@ The changes come from three sources, credited in each entry:
 
 ### Build, tests and documentation
 
+- New `worked-example/`: the correlation dimension of the Hénon map (D2 = 1.20), with a script that checks an installation's correlation sums against reference output; continuous integration runs it.
 - `configure` finds C compilers again: its test program declared `main` without a return type, which clang 16+ and GCC 14+ reject, so no C programs were built.
   *(here)*
 - `configure` tries `gfortran -std=legacy` and `gfortran`.
