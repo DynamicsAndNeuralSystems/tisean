@@ -31,26 +31,7 @@ This archive lets anyone run the old one and compare.
 
 ## Handle with care
 
-```
- +--------------------------------------------------------------------+
- |                            WARNING                                 |
- |                                                                    |
- |   NOT TO BE USED FOR NAVIGATION.                                   |
- |                                                                    |
- |   This product is intended for historical reference only. Do not   |
- |   use it to steer ships, land aircraft, dose patients, forecast    |
- |   weather you intend to go out in, or settle arguments about       |
- |   whether the stock market is chaotic. Results may be bugs from    |
- |   2007 working exactly as designed.                                |
- |                                                                    |
- |   Press any key to acknowledge. (There is no shell. Pressing       |
- |   keys will not help.)                                             |
- +--------------------------------------------------------------------+
-```
-
-In plain words:
-
-- **Not to be used for navigation.** Don't rely on it for anything that matters.
+- **For historical reference.** Don't rely on it for anything that matters.
 - It has known bugs: on some inputs it crashes, hangs or reads memory it
   shouldn't. They are listed in the repository's CHANGELOG.md.
 - Run it with the network switched off (`--network none`), on data you made
