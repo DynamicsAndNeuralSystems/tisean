@@ -13,13 +13,25 @@ This is not an official TISEAN release.
 
 ## Quick start
 
-You need a C compiler, a Fortran compiler and `make`:
+You need a C compiler, a Fortran compiler, `make`, `git` and `python3`:
 
 ```sh
-sudo apt install build-essential gfortran     # Debian, Ubuntu; on macOS: brew install gcc
+sudo apt install build-essential gfortran git python3     # Debian, Ubuntu; on macOS: brew install gcc
 ```
 
-Build and install (here into `~/.local/bin`):
+To try it, paste this: it checks out a clean copy into a new folder `tisean-try`, builds it there, checks the build against the reference output, and runs it on the Hénon map.
+
+```sh
+git clone https://github.com/DynamicsAndNeuralSystems/tisean.git tisean-try && cd tisean-try
+./configure --prefix="$PWD/inst" && make && make install
+python3 tests/run_tests.py --bindir inst/bin     # every case should pass
+export PATH="$PWD/inst/bin:$PATH"
+henon -l1000 -V0 -o henon.dat && d2 -d1 -M1,4 -t10 -V0 henon.dat && ls henon.dat.*
+```
+
+Nothing is installed outside `tisean-try`; `cd .. && rm -rf tisean-try` removes it all.
+
+To install it for good (here into `~/.local/bin`):
 
 ```sh
 ./configure --prefix=$HOME/.local
