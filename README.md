@@ -89,8 +89,9 @@ python3 tests/run_tests.py                       # after make, using the program
 python3 tests/run_tests.py --bindir ~/.local/bin # or the installed programs
 ```
 
-The tests run the programs hctsa uses with hctsa's command lines, and six other programs on the bugs fixed in them, plus the input routine shared by the C programs and `upo`, and compare the output with reference output in `tests/expected/` to a relative tolerance of 1e-6 (1e-5 for the single-precision c1).
-Fifteen of the 24 cases fail on TISEAN 3.0.1; the fsle case catches its out-of-range read only in a build with AddressSanitizer, as in continuous integration.
+The tests run the programs hctsa uses with hctsa's command lines, and other programs on the bugs fixed in them, and compare the output with reference output in `tests/expected/` to a relative tolerance of 1e-6 (1e-5 for the single-precision c1).
+Of the 31 cases that test results and fixes, 21 fail on TISEAN 3.0.1 (checked with the 2007 build, `docker/tisean-2007`); the `fsle` and `nul_line` cases catch their out-of-range reads only in a build with AddressSanitizer, as in continuous integration.
+Four more cases test `--version` and the `tisean` command, which 3.0.1 does not have.
 
 ## Documentation
 
