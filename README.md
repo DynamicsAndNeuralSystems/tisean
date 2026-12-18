@@ -15,7 +15,7 @@ This is not an official TISEAN release.
 
 - **Fixes**: crashes, hangs, out-of-range reads and wrong results. [CHANGELOG.md](CHANGELOG.md) lists them by program and says for each whether it changes the output.
 - **Builds**: `./configure && make` works with GCC, clang and gfortran on Linux and macOS. Tests compare the programs' output with reference output, and continuous integration runs them on every change, including with AddressSanitizer and as FORTRAN 77.
-- **Command line**: `--help` and `--version` on every program, and a `tisean` command that runs any of them, with output as TSV or JSON.
+- **Command line**: `--help` and `--version` on every program, a `tisean` command that runs any of them, with output as TSV or JSON, and [exit statuses](#using-tisean) a script can rely on.
 - **History**: the first commit is the 3.0.1 tarball exactly as released, tagged `upstream-3.0.1`, and `git diff upstream-3.0.1` shows everything that differs. The authors' own fixes from 2007–2015 (Rainer Hegger's, with fixes from Piotr Held), prepared for a 3.0.2 that was never released, are merged with their original commits and tagged `authors-2015`. Many fixes since were developed for [hctsa](https://github.com/benfulcher/hctsa), which runs eleven TISEAN programs on large numbers of time series.
 
 ## Quick start
