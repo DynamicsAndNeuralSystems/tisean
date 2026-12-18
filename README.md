@@ -52,7 +52,7 @@ Windows is not supported directly; use WSL.
 It is for reproducing results computed with the original and for comparing them with this repository's programs.
 It keeps every bug of 3.0.1, including the crashes and hangs fixed here.
 
-**Not to be used for navigation.** It is old software built on a long-unsupported system: don't rely on it for anything that matters, don't give it data you didn't make yourself, and don't give it network access.
+**Use it with care.** It is old software built on a long-unsupported system: don't rely on it for anything that matters, don't give it data you didn't make yourself, and don't give it network access.
 For real work, build from source as above; there is no container for that, as none is needed.
 
 ```sh
