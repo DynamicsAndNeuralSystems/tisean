@@ -205,8 +205,23 @@ The changes come from three sources, credited in each entry:
   Output: unchanged.
   *(authors)*
 
+### New: the tisean command
+
+- **`tisean <program> [options]`** runs any program by name, looking next to itself first, so TISEAN can live in a directory of its own with only `tisean` on PATH, or a symbolic link to it.
+  `--list` lists the programs. `--format tsv|json` converts what a program writes to standard output, and `--convert` converts output files written earlier; the program's exit status is passed on.
+  A POSIX shell script (`sh` and `awk`), installed by `make install`.
+  Output of the programs themselves: unchanged.
+
+### All programs: --help and --version
+
+- **New `--version`**: prints the version and exits with status 0, without reading any input.
+  **New `--help`**: the same as `-h`.
+  Both work in every C and Fortran program (routines/scan_help.c, help.f).
+  Output: unchanged otherwise.
+
 ### Build, tests and documentation
 
+- New `docker/tisean-2007/Dockerfile`: the original 3.0.1 release built with gcc 4.1 and g77 3.4 (Debian etch, 2007), for reproducing results computed with the original. A historical artifact, not for everyday use.
 - `make` now rebuilds the C programs when a file in `source_c/routines/` changes; before, the library was built once and an edit to a routine or header was silently left out until `make clean`.
   *(here; fixed by Marty Kube)*
 - `configure` finds C compilers again: its test program declared `main` without a return type, which clang 16+ and GCC 14+ reject, so no C programs were built.

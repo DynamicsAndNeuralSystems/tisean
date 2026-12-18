@@ -22,12 +22,22 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* keep in step with VERSION in source_f/help.f */
+#define TISEAN_VERSION "TISEAN 3.0.1"
+
+/* -h or --help: show the options (the caller does that and exits).
+   --version: print the version and exit, without reading any input. */
 int scan_help(int n,char **in)
 {
   int i;
   
   for (i=1;i<n;i++)
-    if ((in[i][0] == '-') && (in[i][1] == 'h'))
+    if (strcmp(in[i],"--version") == 0) {
+      printf("%s\n",TISEAN_VERSION);
+      exit(0);
+    }
+  for (i=1;i<n;i++)
+    if (((in[i][0] == '-') && (in[i][1] == 'h')) || (strcmp(in[i],"--help") == 0))
       return 1;
   return 0;
 }
