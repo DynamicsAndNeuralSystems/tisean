@@ -107,7 +107,7 @@ c usage message
       call ptext("Verbosity levels (add what you want):")
       call ptext("          1 = input/output" )
       call ptext("          2 = iterations / discrepancy")
-      stop
+      call usagestop()
       end
 
       function toxspec(nmax,mmax,nxx,a,x)

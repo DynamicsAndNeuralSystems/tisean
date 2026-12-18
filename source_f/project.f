@@ -86,7 +86,7 @@ c usage message
       call ptext("          1 = input/output" )
       call ptext("          2 = state of neighbour search")
       write(istderr(),'()') 
-      stop
+      call usagestop()
       end
 
       subroutine clean(nmax,y,yc,m,kmin,nq,d,iverb)

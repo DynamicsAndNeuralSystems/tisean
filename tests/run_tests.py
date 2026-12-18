@@ -135,6 +135,9 @@ CASES = {
     # the Fortran programs: likewise, a data file that cannot be opened is an
     # error; they printed a message and exited with status 0
     "missing_datafile_fortran": (["autocor -V0 no_such_file.dat"], 26, 60, RTOL),
+    # the Fortran programs: usage shown because a required option is missing
+    # exits with status 28; -h and --help still exit with 0
+    "missing_required_option": (["henon -V0"], 28, 60, RTOL),
     "unknown_option_c": (["d2 -d1 -M1,2 -t10 -Q7 -V0 henon.dat"], 27, 60, RTOL),
     "unknown_option_fortran": (["autocor -Q7 -V0 henon.dat"], 27, 60, RTOL),
     "unknown_option_no_input": (["henon -l10 -Q7 -V0"], 27, 60, RTOL),

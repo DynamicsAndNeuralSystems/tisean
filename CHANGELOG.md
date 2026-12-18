@@ -43,6 +43,13 @@ The changes come from three sources, credited in each entry:
   The Fortran programs printed "Cannot open input file" and stopped with status 0, so a script took the run as a success.
   Output: unchanged.
 
+### All Fortran programs (source_f/help.f)
+
+- **A command line missing a required option exits with status 28.**
+  The program prints its usage, as before, but `henon` without `-l`, or `upo` without `-m`, stopped with status 0, like `-h`.
+  `-h` and `--help` still exit with status 0.
+  Output: unchanged.
+
 ### All C programs (routines/search_datafile.c)
 
 - **Behavior change: a data file that cannot be opened is an error.**
