@@ -155,9 +155,10 @@ jobs:
           fi
           cd "$RUNNER_TEMP"
           docker save tisean:3.0.1-2007 | gzip -n > tisean-3.0.1-2007.image.tar.gz
+          "$GITHUB_WORKSPACE"/docker/tisean-2007/make-tarball.sh tisean:3.0.1-2007 .
           cp "$GITHUB_WORKSPACE"/docker/tisean-2007/Dockerfile "$GITHUB_WORKSPACE"/docker/tisean-2007/ARCHIVE.md .
-          sha256sum tisean-3.0.1-2007.image.tar.gz Dockerfile ARCHIVE.md > SHA256SUMS
+          sha256sum tisean-3.0.1-2007.image.tar.gz tisean-3.0.1-2007-bin.tar.gz Dockerfile ARCHIVE.md > SHA256SUMS
           gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
             --title "TISEAN 3.0.1, 2007 build: not to be used for navigation" \
-            --notes "The original TISEAN 3.0.1 built with gcc 4.1 and g77 3.4 (Debian etch) from docker/tisean-2007, kept in case the recipe stops building. A historical artifact: not to be used for navigation. Load it with: docker load < tisean-3.0.1-2007.image.tar.gz. See ARCHIVE.md." \
-            tisean-3.0.1-2007.image.tar.gz Dockerfile ARCHIVE.md SHA256SUMS
+            --notes "The original TISEAN 3.0.1 built with gcc 4.1 and g77 3.4 (Debian etch) from docker/tisean-2007, kept in case the recipe stops building. A historical artifact: not to be used for navigation. Load it with: docker load < tisean-3.0.1-2007.image.tar.gz, or use the programs without Docker from tisean-3.0.1-2007-bin.tar.gz. See ARCHIVE.md." \
+            tisean-3.0.1-2007.image.tar.gz tisean-3.0.1-2007-bin.tar.gz Dockerfile ARCHIVE.md SHA256SUMS

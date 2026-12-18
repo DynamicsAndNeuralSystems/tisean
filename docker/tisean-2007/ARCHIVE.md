@@ -61,6 +61,7 @@ In plain words:
 
 | Item | What it is |
 |---|---|
+| `tisean-3.0.1-2007-bin.tar.gz` | The same programs as a plain archive, for use without Docker. |
 | `tisean-3.0.1-2007.image.tar.gz` | **The artifact.** A container image with the 80 TISEAN programs, the original source code and its license. Nothing else: no operating system, not even a command shell. |
 | `TISEAN_3.0.1.tar.gz` | The original release, as the authors published it. |
 | `debs/` | The 16 software packages used to build it: the GNU C compiler 4.1.1, the GNU FORTRAN 77 compiler g77 3.4.6, `make`, and the C library. |
@@ -144,13 +145,53 @@ docker load -i debian-eol-etch.image.tar.gz
 docker build --network none -f Dockerfile.offline -t tisean:3.0.1-2007 .
 ```
 
-## If Docker itself is gone some day
+## Without Docker: the programs alone
 
-The programs are ordinary Linux programs for 64-bit Intel and AMD computers
-(x86-64), with nothing to install. A container image file is a tar archive of
-tar archives. Unpack it, find the layer with the `bin/` folder, and the
-programs inside run on any such Linux computer. And the source code is here
-too, for whoever wants to build it again with the tools of their own day.
+The release also has `tisean-3.0.1-2007-bin.tar.gz`, the same 80 programs as a
+plain archive, with no container around them:
+
+```sh
+tar xzf tisean-3.0.1-2007-bin.tar.gz
+cd tisean-3.0.1-2007
+bin/d2 -M1,4 mydata.dat
+```
+
+Inside are `bin/` (the programs), `COPYING` (the license),
+`TISEAN_3.0.1.tar.gz` (the source code and the original manual) and this
+record. Nothing needs installing. The programs are statically linked: each
+one carries everything it needs from 2007, and asks the computer only for the
+basic services of the Linux kernel (open a file, read, write, allocate
+memory, exit).
+
+## Fifty years from now
+
+Docker may be gone by then; that is why the plain archive exists. Here is
+what the programs need, from the most likely to the least.
+
+1. **A Linux computer with an x86-64 processor** (64-bit Intel or AMD).
+   The programs talk to the Linux kernel directly, and Linux has kept those
+   basic services unchanged since the 1990s; its developers treat breaking
+   old programs as a bug. Unpack the archive and run the programs, as above.
+2. **A Linux computer with a different processor** (ARM, RISC-V, or whatever
+   comes next). Use an emulator that runs x86-64 Linux programs one at a time,
+   such as QEMU's user mode: `qemu-x86_64 bin/d2 -M1,4 mydata.dat`. QEMU has
+   emulated old processors faithfully for decades; something like it will
+   still exist.
+3. **No Linux at all.** Use a full-system emulator (QEMU, or its successor)
+   to run any x86-64 Linux, then step 1 inside it.
+4. **No emulator either.** The source code is in `TISEAN_3.0.1.tar.gz`: C and
+   FORTRAN 77, two of the most widely re-implemented programming languages
+   there are. Build it with the compilers of your day (the repository this
+   came from shows the changes it took to build with modern compilers).
+   The methods themselves are described in the paper cited in the manual, so
+   even without the code the calculations can be done again.
+
+The data are plain text: one number per line, or several in columns. Any
+computer that can read a text file can prepare input for these programs and
+read their output.
+
+To check that the archive is the one described here, compare its SHA-256
+fingerprint with `SHA256SUMS` in the release it came from.
 
 ## Notes from the archivist
 
