@@ -97,11 +97,11 @@ Many of the fixes since were developed for [hctsa](https://github.com/benfulcher
 The image holds only the 80 programs, the release tarball and its license; [ARCHIVE.md](docker/tisean-2007/ARCHIVE.md) is its archive record, and says how to use the programs decades from now.
 The recipe downloads files that may disappear, so each version of it that builds is attached to a release named `tisean-3.0.1-2007-…`, with the image and the plain archive used above.
 
-**How long will the binaries last? A guess.** They need three things.
+**How long will the binaries last? A wild guess.** They need three things.
 An x86-64 processor: the architecture dates from 2003 and still runs most desktops and servers.
 A Linux kernel that keeps its old system calls: Linux treats breaking old programs as a bug, and static programs from the 1990s still run.
 And one legacy kernel feature, the vsyscall page, which the 2007 C library uses to read the clock: current kernels emulate it by default (`vsyscall=xonly`), but a kernel built or booted with `vsyscall=none` will likely crash these programs, so boot it with `vsyscall=xonly` or use an emulator.
-A guess, author unknown: they run natively into the 2040s, and under an x86-64 emulator for as long as anyone keeps one, which is probably longer than GitHub will be around; [Software Heritage](https://www.softwareheritage.org/) archives public GitHub repositories, and a copy of the release kept elsewhere doesn't hurt.
+The prediction, made with all the confidence of a doomsday prophet and checked by no one: they run natively into the 2040s, and under an x86-64 emulator for as long as anyone keeps one, which is probably longer than GitHub will be around. Should they still run after the date, the date will be revised, as is the custom. (And no, 2038 won't get them: on x86-64, time was 64 bits even in 2007.) [Software Heritage](https://www.softwareheritage.org/) archives public GitHub repositories, and a copy of the release kept somewhere else doesn't hurt; the bunker is optional.
 
 **Emulating x86-64 later**, the way people run 1980s Atari programs today, should be easy for these programs.
 x86-64 is documented instruction by instruction in public Intel and AMD manuals, and emulators that run x86-64 Linux programs on other processors already exist (QEMU, Box64, FEX, Apple's Rosetta 2).
