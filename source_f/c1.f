@@ -91,5 +91,5 @@ c usage message
       call popt("c","column(s) to be read (1 or file,#)")
       call pout("file_c1")
       call pall()
-      stop
+      call usagestop()
       end

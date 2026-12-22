@@ -63,7 +63,7 @@ c usage message
       call popt("c","column to be read (1 or file,#)")
       call pout("file_delay")
       call pall()
-      stop
+      call usagestop()
       end
 
 

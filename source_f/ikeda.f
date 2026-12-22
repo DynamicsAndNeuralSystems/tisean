@@ -39,6 +39,8 @@ c===========================================================================
       yo=fcan('I',real(yo))
       isout=igetout(fout,iverb)
 
+c reads no data file, so nthstring does not check for unknown options
+      call argcheck()
       if(isout.eq.1) fout="ikeda.dat"
       call outfile(fout,iunit,iverb)
       n=-ntrans
@@ -69,7 +71,7 @@ c usage message
       call popt("x","number of transients discarded (10000)")
       call pout("ikeda.dat")
       call pall()
-      stop
+      call usagestop()
       end
 
 

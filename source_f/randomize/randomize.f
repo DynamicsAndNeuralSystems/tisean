@@ -122,6 +122,6 @@ c usage message
       write(istderr(),'()') 
       call usage_permute()
       write(istderr(),'()') 
-      stop
+      call usagestop()
       end
 

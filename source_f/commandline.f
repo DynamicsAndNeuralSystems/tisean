@@ -37,6 +37,7 @@ c get ith occurence of switch -c as integer
             ifound=ifound+1
             if(ifound.eq.ith) then
                call argdel(i)
+               call argrest(c,i,1)
                if(argv(3:72).ne.' ') then
                   iopt=i_s(argv(3:72),ierr)
                else if(i+1.le.iargc()) then
@@ -66,6 +67,7 @@ c get ith occurence of switch -c as real
             ifound=ifound+1
             if(ifound.eq.ith) then
                call argdel(i)
+               call argrest(c,i,1)
                if(argv(3:72).ne.' ') then
                   fopt=f_s(argv(3:72),ierr)
                else if(i+1.le.iargc()) then
@@ -94,6 +96,7 @@ c get ith occurence of switch -c as string
             ifound=ifound+1
             if(ifound.eq.ith) then
                call argdel(i)
+               call argrest(c,i,1)
                if(string(3:).ne.' ') then
                   string=string(3:)
                   ierr=0
@@ -115,6 +118,32 @@ c get ith occurence of switch -c as string
       ierr=1
       end
 
+      subroutine argrest(c,i,ival)
+c later occurrences of switch -c after argument i are dropped, with their
+c value if it is the next argument (ival=1), so that an option given twice
+c is neither an unknown option nor a data file; the first one is the one
+c used, as before (the C programs use the last)
+      character*72 argv
+      character c
+
+      j=i+1
+ 10   if(j.gt.iargc()) return
+      call getarg(j,argv)
+      if(argv(1:2).eq.'-'//c) then
+         call argdel(j)
+         if(ival.eq.1.and.argv(3:72).eq.' '.and.j+1.le.iargc()) then
+            call getarg(j+1,argv)
+            if(argv(1:1).ne.'-'.or.index('0123456789.',argv(2:2)).gt.0)
+     .         then
+               call argdel(j+1)
+               j=j+1
+            endif
+         endif
+      endif
+      j=j+1
+      goto 10
+      end
+
       function lopt(c,ith)
 c test if ith occurence of switch -c is present
       character*72 argv
@@ -129,6 +158,7 @@ c test if ith occurence of switch -c is present
             if(ifound.eq.ith) then
                lopt=1
                call argdel(i)
+               call argrest(c,i,0)
                return
             endif
          endif
