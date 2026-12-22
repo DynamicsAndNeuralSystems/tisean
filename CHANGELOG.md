@@ -217,6 +217,8 @@ The changes come from three sources, credited in each entry:
 
 - `make` now rebuilds the C programs when a file in `source_c/routines/` changes; before, the library was built once and an edit to a routine or header was silently left out until `make clean`.
   *(here; fixed by Marty Kube)*
+- New `worked-example/`: the correlation dimension of the Hénon map (D2 = 1.20), with a script that checks an installation's correlation sums against reference output; continuous integration runs it.
+  *(here; fixed by Marty Kube)*
 - `configure` finds C compilers again: its test program declared `main` without a return type, which clang 16+ and GCC 14+ reject, so no C programs were built.
   *(here)*
 - `configure` tries `gfortran -std=legacy` and `gfortran`.
