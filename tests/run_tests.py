@@ -117,6 +117,9 @@ CASES = {
     "lzo_run_too_short": (["lzo-run -V0 three.dat"], 101, 60, RTOL),
     "lfo_run_too_short": (["lfo-run -V0 three.dat"], 101, 60, RTOL),
     "lzo_test_too_short": (["lzo-test -V0 three.dat"], 71, 60, RTOL),
+    # every C program: a data file that cannot be opened is an error; it used to
+    # fall back to standard input, so an interactive run waited for typed data
+    "missing_datafile": (["corr -V0 no_such_file.dat"], 26, 60, RTOL),
     # upo: the fixed point and the period-2 orbit of the Henon map (a = 1.4, b = 0.3),
     # which are 0.6314 and (0.9758, -0.4758).  The kernel fit puts them at 0.6338
     # and (0.9819, -0.4915) at these bandwidths.

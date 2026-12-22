@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <errno.h>
 #include "tsa.h"
 
 char check_col(char *col)
@@ -80,7 +81,11 @@ char* search_datafile(int n,char **names,unsigned int *col,
 	  validcol=look_for_column(names[i],&hcol);
 	test=fopen(names[i],"r");
 	if (test == NULL) {
-	  fprintf(stderr,"File %s not found!\n",names[i]);
+	  /* used to fall back to standard input, so a misspelled file name
+	     made an interactive run wait for typed data */
+	  fprintf(stderr,"Cannot open %s: %s. Exiting\n",names[i],
+		  strerror(errno));
+	  exit(SEARCH_DATAFILE_CANNOT_OPEN);
 	}
 	else {
 	  fclose(test);
