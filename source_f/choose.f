@@ -56,5 +56,5 @@ c usage message
       call popt("c","columns to be read (1)")
       call pout("file_select")
       call pall()
-      stop
+      call usagestop()
       end

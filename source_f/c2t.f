@@ -91,5 +91,5 @@ c usage message
      .   "[-o outfile -V# -h] file")
       call pout("file_t")
       call pall()
-      stop
+      call usagestop()
       end

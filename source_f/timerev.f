@@ -56,6 +56,6 @@ c usage message
       call popt("x","number of values to be skipped (0)")
       call popt("c","column to be read (1 or file,#)")
       call pall()
-      stop
+      call usagestop()
       end
 

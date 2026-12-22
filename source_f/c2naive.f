@@ -94,7 +94,7 @@ c      call popt("T","for Guido")
       call popt("c","column to be read [1 or file,#]")
       call pout("file_c2")
       call pall()
-      stop
+      call usagestop()
       end
 
       subroutine d2naive(nmax,x,id,mmin,mmax,c,meps,scl,a,ntmin,ntmax)

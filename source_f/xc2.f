@@ -162,7 +162,7 @@ c usage message
      ."columns to be read [1,2,3,.., # of components]")
       call pout("file1_file2_xc2")
       call pall()
-      stop
+      call usagestop()
       end
 c>--------------------------------------------------------------------
       subroutine crosscor(nmaxx,x,nmaxy,y,eps,id,m,c,ncmin,ipmin)

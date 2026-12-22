@@ -91,7 +91,7 @@ c usage message
       call ptext("          4 = status after 1000 points")
       call ptext("          8 = status after 100 points")
       call ptext("         16 = status after 10 points")
-      stop
+      call usagestop()
       end
 
       subroutine findupo(iper,icen,teq,tdis,tacc,h,iunit,iverb)

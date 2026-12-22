@@ -75,7 +75,7 @@ c usage message
       call popt("c","columns to be read (1)")
       call pout("file_end")
       call pall()
-      stop
+      call usagestop()
       end
 
       subroutine jump(nmax,nmaxp,nx,x,mcmax,wjump,etot,ejump,eslip,

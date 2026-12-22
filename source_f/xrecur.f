@@ -238,7 +238,7 @@ c usage message
       call popt("n","if set: do NOT normalize data to unit interval")
       call pout("file1_file2_xrec")
       call pall()
-      stop
+      call usagestop()
       end
 c>--------------------------------------------------------------------
       subroutine crossrec(nmaxx,x,nmaxy,y,eps,

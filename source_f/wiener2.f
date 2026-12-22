@@ -80,7 +80,7 @@ c usage message
       call pall()
       call ptext("Note: ""-"" not accepted as file")
       write(istderr(),'()') 
-      stop
+      call usagestop()
       end
 
       function igetfin(fout,iverb)
