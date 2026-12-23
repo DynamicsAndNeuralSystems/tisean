@@ -54,13 +54,10 @@ c===========================================================================
 c usage message
 
       call whatineed(
-     .   "-d# [-m# -p# -o outfile -l# -x# -c# -V# -h] file")
+     .   "-d# [-m# -p# -o outfile -V# -h] file")
       call popt("d","delay")
       call popt("m","embedding dimension (2)")
       call popt("p","period of orbit (1)")
-      call popt("l","number of values to be read (all)")
-      call popt("x","number of values to be skipped (0)")
-      call popt("c","column to be read (1 or file,#)")
       call pout("file_delay")
       call pall()
       call usagestop()

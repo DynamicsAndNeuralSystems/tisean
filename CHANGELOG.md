@@ -231,6 +231,12 @@ The changes come from three sources, credited in each entry:
   Output: unchanged.
   *(hctsa)*
 
+### upoembed
+
+- The help text and documentation no longer list `-l`, `-x` and `-c`, which the program never read.
+  Output: unchanged.
+  *(here)*
+
 ### xcor
 
 - Type fix in the lag loop.
