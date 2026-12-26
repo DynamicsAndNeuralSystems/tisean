@@ -26,7 +26,7 @@ ERRUNIT = @ERRUNIT@
 
 # list of objects to be put in libtsa.a 
    INC  = readfile.o xreadfile.o \
-          arguments.o commandline.o any_s.o istdio.o help.o verbose.o \
+          arguments.o commandline.o any_s.o istdio.o help.o version.o verbose.o \
           d1.o neigh.o normal.o rank.o \
           nmore.o store_spec.o tospec.o
 
@@ -39,6 +39,17 @@ istdio.o: istdio_temp.f
 $(BINS): libtsa.a libsla.a *.f
 	-$(FC) $(FFLAGS) -o $@ $@.f $(LOADLIBES) $(LDFLAGS)
 
+# the version (../version.sh), checked at every make: version.f is rewritten,
+# and the programs relinked, only when the version has changed
+version.f: FORCE
+	sh ../version.sh --fortran > version.f.new
+	if cmp -s version.f.new version.f; then rm version.f.new; else mv version.f.new version.f; fi
+
+version.o: version.f
+	$(FC) $(FFLAGS) -c version.f -o version.o
+
+FORCE:
+
 libtsa.a: $(INC)
 	$(AR) $(ARFLAGS) libtsa.a $?
 	$(RANLIB) libtsa.a
@@ -50,7 +61,7 @@ Randomize: libtsa.a libsla.a
 	-(cd randomize && $(MAKE))
 
 clean:
-	@rm -f istdio.f
+	@rm -f istdio.f version.f
 	@rm -f $(BINS)
 	-(cd randomize && $(MAKE) clean)
 

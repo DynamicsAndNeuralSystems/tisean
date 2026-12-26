@@ -31,6 +31,19 @@ c===========================================================================
       ihelp=0
       call getarg(0,progname)
       call argdel(0)
+c --version: print the version and stop; --help: same as -h.
+c Neither reads any input. The version comes from version.sh (version.f).
+      do 10 i=1,iargc()
+         call getarg(i,progname)
+         if(progname.eq."--version") then
+            call tsnver()
+         endif
+         if(progname.eq."--help") then
+            ihelp=1
+            call usage()
+         endif
+ 10   continue
+      call getarg(0,progname)
       iverb=igetv(iverb)
       if(iv_io(iverb).eq.1) then
          write(istderr(),'()')  
@@ -48,8 +61,8 @@ c===========================================================================
       end
 
       subroutine usagestop()
-c end of a usage message: status 0 when it was asked for with
-c -h, 28 when it is shown because the command line is wrong (a
+c end of a usage message: status 0 when it was asked for with -h or
+c --help, 28 when it is shown because the command line is wrong (a
 c required option missing); it used to be 0 either way
       common /helpcom/ ihelp
       if(ihelp.eq.1) stop
