@@ -56,6 +56,17 @@ The changes come from three sources, credited in each entry:
   Output: unchanged.
   *(here; fixed by Marty Kube)*
 
+### All programs (routines/scan_help.c, source_f/help.f)
+
+- **New `--version`**: prints where the program came from and exits with status 0, without reading any input:
+  `TISEAN (github.com/DynamicsAndNeuralSystems/tisean) main da452ca 2026-12-23, built 2026-12-26`
+  that is, the repository, the tag or branch, the commit and its date (plus "modified" for uncommitted changes), and the build date.
+  `make` writes it from git with `version.sh`; in a tarball made by `git archive` (as GitHub's are) the commit and date come from `VERSION`, which git fills in.
+  The build date follows `SOURCE_DATE_EPOCH` when it is set, for reproducible builds.
+- **New `--help`**: the same as `-h`.
+- Output: unchanged.
+  *(here; added by Marty Kube)*
+
 ### All C programs (routines/search_datafile.c)
 
 - **Behavior change: a data file that cannot be opened is an error.**

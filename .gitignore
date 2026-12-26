@@ -23,3 +23,7 @@ conftest*
 
 # tests
 __pycache__/
+/source_f/version.f
+/source_f/version.f.new
+/source_c/routines/version.h
+/source_c/routines/version.h.new

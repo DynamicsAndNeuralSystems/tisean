@@ -1,0 +1,2 @@
+# git archive (and GitHub tarballs) fill in the date and commit in VERSION
+VERSION export-subst

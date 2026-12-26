@@ -17,8 +17,18 @@ libddtsa.a: $(ALL)
 	$(AR) $(ARFLAGS) libddtsa.a $?
 	$(RANLIB) libddtsa.a
 
+# the version (../../version.sh), checked at every make: version.h is
+# rewritten only when the version has changed
+version.h: FORCE
+	sh ../../version.sh --c > version.h.new
+	if cmp -s version.h.new version.h; then rm version.h.new; else mv version.h.new version.h; fi
+
+FORCE:
+
+scan_help.o: version.h
+
 # recompile every routine when a header changes (after libddtsa.a, the default target)
 $(ALL): tsa.h tisean_cec.h
 
 clean:
-	@rm -f *.a *.o *~ #*#
+	@rm -f *.a *.o version.h *~ #*#

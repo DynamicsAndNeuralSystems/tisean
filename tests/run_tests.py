@@ -18,10 +18,13 @@ Usage (from the repository root, after ./configure && make):
 import argparse
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+
+BUILT = re.compile(r"built \d{4}-\d\d-\d\d")  # the build date in a version line
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -119,6 +122,12 @@ CASES = {
     "lzo_run_too_short": (["lzo-run -V0 three.dat"], 101, 60, RTOL),
     "lfo_run_too_short": (["lfo-run -V0 three.dat"], 101, 60, RTOL),
     "lzo_test_too_short": (["lzo-test -V0 three.dat"], 71, 60, RTOL),
+    # --version prints the version line from version.sh and exits, without reading input
+    "version_c": (["d2 --version"], 0, 60, RTOL),
+    "version_fortran": (["henon --version"], 0, 60, RTOL),
+    # --help is the same as -h: the usage message, exit status 0
+    "help_long_c": (["d2 --help"], 0, 60, RTOL),
+    "help_long_fortran": (["henon --help"], 0, 60, RTOL),
     # every C program: a data file that cannot be opened is an error; it used to
     # fall back to standard input, so an interactive run waited for typed data
     "missing_datafile": (["corr -V0 no_such_file.dat"], 26, 60, RTOL),
@@ -126,7 +135,7 @@ CASES = {
     # error; they printed a message and exited with status 0
     "missing_datafile_fortran": (["autocor -V0 no_such_file.dat"], 26, 60, RTOL),
     # the Fortran programs: usage shown because a required option is missing
-    # exits with status 28; -h still exits with 0
+    # exits with status 28; -h and --help still exit with 0
     "missing_required_option": (["henon -V0"], 28, 60, RTOL),
     # every program: an option it does not know is an error; it used to be
     # ignored, so a mistyped option ran with the default
@@ -230,13 +239,18 @@ def main():
         if status != want_status:
             problems.append(f"exit status {status}, expected {want_status}")
         ref = EXPECTED / name
-        if args.update and not problems:
+        if args.update and not problems and not name.startswith("version_"):
             shutil.rmtree(ref, ignore_errors=True)
             ref.mkdir(parents=True)
             for out, text in outputs.items():
                 (ref / out).write_text(text)
         elif not problems:
             want = {f.name: f.read_text() for f in sorted(ref.iterdir())} if ref.is_dir() else {}
+            if name.startswith("version_"):  # the version comes from version.sh, not a reference output
+                # (the build date is masked: the programs may have been built on another day)
+                want = {"stdout.1": BUILT.sub("built -", subprocess.run(
+                    ["sh", str(ROOT / "version.sh")], capture_output=True, text=True).stdout)}
+                outputs = {k: BUILT.sub("built -", t) for k, t in outputs.items()}
             if set(outputs) != set(want):
                 problems.append(f"wrote {sorted(outputs)}, expected {sorted(want)}")
             for out in sorted(set(outputs) & set(want)):
